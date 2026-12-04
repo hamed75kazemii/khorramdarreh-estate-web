@@ -1,0 +1,687 @@
+{
+  "format": "khorramdarreh-estate-backup",
+  "formatVersion": 1,
+  "schemaVersion": 1,
+  "app": "فایل‌یاب املاک خرمدره (وب)",
+  "exportedAt": "2026-12-04T18:28:52.366340+00:00",
+  "includesPhotos": false,
+  "neighborhoods": [
+    "جانبازان شرقی",
+    "جانبازان غربی",
+    "وصال",
+    "مصلی",
+    "میدان توحید",
+    "کشاورز"
+  ],
+  "properties": [
+    {
+      "code": "6/222",
+      "address": "خرمدره، جانبازان شرقی، کوچه ۱۲، پلاک ۱۳",
+      "neighborhood": "جانبازان شرقی",
+      "area": 60,
+      "bedrooms": 1,
+      "floor": null,
+      "totalFloors": null,
+      "buildingAge": 15,
+      "deal": "rent",
+      "price": null,
+      "deposit": 130000000,
+      "rent": 11000000,
+      "hasParking": false,
+      "hasElevator": false,
+      "hasStorage": true,
+      "isFurnished": false,
+      "type": "house",
+      "ownerName": "سلیمانی",
+      "ownerPhone": "09013159942",
+      "photos": [],
+      "description": "ویلایی · امکانات: کمد دیواری، اجاق گاز، هود، سینک، گچ و خاک، بخاری، MDF · حیاط و انباری",
+      "notes": "سال ساخت ۱۳۹۰ · کد اصلی ۶/۲۲۲",
+      "status": "available",
+      "createdAt": "2026-12-04T18:28:52.366340+00:00",
+      "updatedAt": "2026-12-04T18:28:52.366340+00:00"
+    },
+    {
+      "code": "7/289",
+      "address": "خرمدره، خیابان جانبازان غربی، کوچه ۱۵، پلاک ۹۱",
+      "neighborhood": "جانبازان غربی",
+      "area": 75,
+      "bedrooms": 1,
+      "floor": 0,
+      "totalFloors": null,
+      "buildingAge": 20,
+      "deal": "rent",
+      "price": null,
+      "deposit": 200000000,
+      "rent": 5000000,
+      "hasParking": false,
+      "hasElevator": false,
+      "hasStorage": true,
+      "isFurnished": false,
+      "type": "apartment",
+      "ownerName": "بهرامی",
+      "ownerPhone": "09220590948",
+      "photos": [],
+      "description": "امکانات: فلزی، موکت، سرامیک، بخاری · انباری",
+      "notes": "سال ساخت ۱۳۸۵ · کد اصلی ۷/۲۸۹",
+      "status": "available",
+      "createdAt": "2026-12-04T18:28:52.366340+00:00",
+      "updatedAt": "2026-12-04T18:28:52.366340+00:00"
+    },
+    {
+      "code": "9/181",
+      "address": "خرمدره، خیابان وصال، کوچه محمدی، پلاک ۸۵",
+      "neighborhood": "وصال",
+      "area": 95,
+      "bedrooms": 1,
+      "floor": 1,
+      "totalFloors": 2,
+      "buildingAge": 10,
+      "deal": "rent",
+      "price": null,
+      "deposit": 200000000,
+      "rent": 8000000,
+      "hasParking": false,
+      "hasElevator": false,
+      "hasStorage": true,
+      "isFurnished": false,
+      "type": "apartment",
+      "ownerName": "فیروزی",
+      "ownerPhone": "09380136191",
+      "photos": [],
+      "description": "امکانات: کمد دیواری، گچ و خاک، بخاری، MDF · حیاط و انباری",
+      "notes": "سال ساخت ۱۳۹۵ · کد اصلی ۹/۱۸۱",
+      "status": "available",
+      "createdAt": "2026-12-04T18:28:52.366340+00:00",
+      "updatedAt": "2026-12-04T18:28:52.366340+00:00"
+    },
+    {
+      "code": "12/160",
+      "address": "خرمدره، مصلی، بالای مغازه املاک مدرن دارا",
+      "neighborhood": "مصلی",
+      "area": 120,
+      "bedrooms": 2,
+      "floor": 2,
+      "totalFloors": null,
+      "buildingAge": 15,
+      "deal": "rent",
+      "price": null,
+      "deposit": 150000000,
+      "rent": 13000000,
+      "hasParking": false,
+      "hasElevator": false,
+      "hasStorage": true,
+      "isFurnished": false,
+      "type": "apartment",
+      "ownerName": "اباذری",
+      "ownerPhone": "09124945855",
+      "photos": [],
+      "description": "امکانات: سرامیک، بخاری، کولر، MDF · بازسازی‌شده · انباری",
+      "notes": "سال ساخت ۱۳۹۰ · کد اصلی ۱۲/۱۶۰",
+      "status": "available",
+      "createdAt": "2026-12-04T18:28:52.366340+00:00",
+      "updatedAt": "2026-12-04T18:28:52.366340+00:00"
+    },
+    {
+      "code": "15/39",
+      "address": "خرمدره، میدان توحید، کوچه سوم، ساختمان اول",
+      "neighborhood": "میدان توحید",
+      "area": 150,
+      "bedrooms": 2,
+      "floor": 1,
+      "totalFloors": 3,
+      "buildingAge": 12,
+      "deal": "rent",
+      "price": null,
+      "deposit": 100000000,
+      "rent": 18000000,
+      "hasParking": false,
+      "hasElevator": false,
+      "hasStorage": false,
+      "isFurnished": false,
+      "type": "apartment",
+      "ownerName": "آقای مرسلی",
+      "ownerPhone": "09127447729",
+      "photos": [],
+      "description": "تک‌واحدی · بخاری / MDF",
+      "notes": "سال ساخت ۱۳۹۳ · کد اصلی ۱۵/۳۹",
+      "status": "available",
+      "createdAt": "2026-12-04T18:28:52.366340+00:00",
+      "updatedAt": "2026-12-04T18:28:52.366340+00:00"
+    },
+    {
+      "code": "مولایی-1",
+      "address": "خرمدره، خیابان کشاورز",
+      "neighborhood": "کشاورز",
+      "area": 180,
+      "bedrooms": 4,
+      "floor": null,
+      "totalFloors": null,
+      "buildingAge": 25,
+      "deal": "rent",
+      "price": null,
+      "deposit": 300000000,
+      "rent": 10000000,
+      "hasParking": true,
+      "hasElevator": false,
+      "hasStorage": true,
+      "isFurnished": false,
+      "type": "house",
+      "ownerName": "آقای مولایی",
+      "ownerPhone": "09127447312",
+      "photos": [],
+      "description": "ویلایی · ۲۳۰ متر (بنا حدود ۱۸۰) · ۵ خواب · کابینت، کف گچ خاک، بخاری · پارکینگ و انباری · قابل تبدیل",
+      "notes": "سال ساخت ۱۳۸۰ · کد اصلی در فایل ناقص بود (د:؟؟) · ۵ خواب",
+      "status": "available",
+      "createdAt": "2026-12-04T18:28:52.366340+00:00",
+      "updatedAt": "2026-12-04T18:28:52.366340+00:00"
+    }
+  ],
+  "savedFilters": [
+    {
+      "name": "خانم پناهی · ۰۹۱۹۳۵۰۷۰۴۲ · ۳نفر · آزادی تا پردیس",
+      "filter": {
+        "query": "آزادی طالقانی پردیس",
+        "deals": [
+          "rent"
+        ],
+        "neighborhoods": [],
+        "types": [],
+        "statuses": [
+          "available"
+        ],
+        "minPrice": null,
+        "maxPrice": null,
+        "minDeposit": null,
+        "maxDeposit": 800000000,
+        "minRent": null,
+        "maxRent": 6000000,
+        "minArea": 80,
+        "maxArea": 100,
+        "bedrooms": [],
+        "minFloor": null,
+        "maxFloor": null,
+        "maxBuildingAge": null,
+        "parking": false,
+        "elevator": false,
+        "storage": false,
+        "furnished": false,
+        "sort": "deposit_asc"
+      }
+    },
+    {
+      "name": "فاضلی · ۰۹۱۰۴۸۶۸۳۹۴ · ۳نفر · رهن ۶۵۰",
+      "filter": {
+        "query": "",
+        "deals": [
+          "mortgage"
+        ],
+        "neighborhoods": [],
+        "types": [],
+        "statuses": [
+          "available"
+        ],
+        "minPrice": null,
+        "maxPrice": null,
+        "minDeposit": null,
+        "maxDeposit": 650000000,
+        "minRent": null,
+        "maxRent": null,
+        "minArea": null,
+        "maxArea": null,
+        "bedrooms": [],
+        "minFloor": null,
+        "maxFloor": null,
+        "maxBuildingAge": null,
+        "parking": false,
+        "elevator": false,
+        "storage": false,
+        "furnished": false,
+        "sort": "deposit_asc"
+      }
+    },
+    {
+      "name": "صمدی · ۰۹۳۶۱۸۷۴۵۵۱ · ۲نفر · رهن ۵۰۰",
+      "filter": {
+        "query": "",
+        "deals": [
+          "mortgage"
+        ],
+        "neighborhoods": [],
+        "types": [],
+        "statuses": [
+          "available"
+        ],
+        "minPrice": null,
+        "maxPrice": null,
+        "minDeposit": null,
+        "maxDeposit": 500000000,
+        "minRent": null,
+        "maxRent": null,
+        "minArea": null,
+        "maxArea": null,
+        "bedrooms": [],
+        "minFloor": null,
+        "maxFloor": null,
+        "maxBuildingAge": null,
+        "parking": false,
+        "elevator": false,
+        "storage": false,
+        "furnished": false,
+        "sort": "deposit_asc"
+      }
+    },
+    {
+      "name": "خانم ندرلو · ۰۹۱۲۷۷۲۷۵۱۲ · خرید ۸۰۰م · طالقانی/نواب · آسانسور",
+      "filter": {
+        "query": "طالقانی نواب",
+        "deals": [
+          "sale"
+        ],
+        "neighborhoods": [],
+        "types": [
+          "apartment"
+        ],
+        "statuses": [
+          "available"
+        ],
+        "minPrice": null,
+        "maxPrice": 800000000,
+        "minDeposit": null,
+        "maxDeposit": null,
+        "minRent": null,
+        "maxRent": null,
+        "minArea": null,
+        "maxArea": null,
+        "bedrooms": [],
+        "minFloor": null,
+        "maxFloor": null,
+        "maxBuildingAge": null,
+        "parking": false,
+        "elevator": true,
+        "storage": false,
+        "furnished": false,
+        "sort": "price_asc"
+      }
+    },
+    {
+      "name": "کوچکی · ۰۹۹۴۴۱۰۲۸۹۷ · ۲نفر · ۱۰۰/۱۵",
+      "filter": {
+        "query": "",
+        "deals": [
+          "rent"
+        ],
+        "neighborhoods": [],
+        "types": [],
+        "statuses": [
+          "available"
+        ],
+        "minPrice": null,
+        "maxPrice": null,
+        "minDeposit": null,
+        "maxDeposit": 100000000,
+        "minRent": null,
+        "maxRent": 15000000,
+        "minArea": null,
+        "maxArea": null,
+        "bedrooms": [],
+        "minFloor": null,
+        "maxFloor": null,
+        "maxBuildingAge": null,
+        "parking": false,
+        "elevator": false,
+        "storage": false,
+        "furnished": false,
+        "sort": "deposit_asc"
+      }
+    },
+    {
+      "name": "آقای طاهری · ۰۹۱۹۴۴۱۰۷۸۳ · مغازه ≥۱۲۰م",
+      "filter": {
+        "query": "",
+        "deals": [
+          "rent",
+          "sale",
+          "mortgage"
+        ],
+        "neighborhoods": [],
+        "types": [
+          "commercial"
+        ],
+        "statuses": [
+          "available"
+        ],
+        "minPrice": null,
+        "maxPrice": null,
+        "minDeposit": null,
+        "maxDeposit": null,
+        "minRent": null,
+        "maxRent": null,
+        "minArea": 120,
+        "maxArea": null,
+        "bedrooms": [],
+        "minFloor": null,
+        "maxFloor": null,
+        "maxBuildingAge": null,
+        "parking": false,
+        "elevator": false,
+        "storage": false,
+        "furnished": false,
+        "sort": "newest"
+      }
+    },
+    {
+      "name": "آقای بختیاری · ۰۹۱۹۹۸۱۷۸۴۷ · ۶نفر · آزادی تا ولیعصر · ≥۱۱۰م · ۳۰۰/۲۰",
+      "filter": {
+        "query": "آزادی ولیعصر",
+        "deals": [
+          "rent"
+        ],
+        "neighborhoods": [],
+        "types": [],
+        "statuses": [
+          "available"
+        ],
+        "minPrice": null,
+        "maxPrice": null,
+        "minDeposit": null,
+        "maxDeposit": 300000000,
+        "minRent": null,
+        "maxRent": 20000000,
+        "minArea": 110,
+        "maxArea": null,
+        "bedrooms": [],
+        "minFloor": null,
+        "maxFloor": null,
+        "maxBuildingAge": null,
+        "parking": false,
+        "elevator": false,
+        "storage": false,
+        "furnished": false,
+        "sort": "deposit_asc"
+      }
+    },
+    {
+      "name": "دودانگه · ۰۹۱۲۰۱۷۵۳۸۹ · ۳نفر · ۵۰۰/۳۰",
+      "filter": {
+        "query": "",
+        "deals": [
+          "rent"
+        ],
+        "neighborhoods": [],
+        "types": [],
+        "statuses": [
+          "available"
+        ],
+        "minPrice": null,
+        "maxPrice": null,
+        "minDeposit": null,
+        "maxDeposit": 500000000,
+        "minRent": null,
+        "maxRent": 30000000,
+        "minArea": null,
+        "maxArea": null,
+        "bedrooms": [],
+        "minFloor": null,
+        "maxFloor": null,
+        "maxBuildingAge": null,
+        "parking": false,
+        "elevator": false,
+        "storage": false,
+        "furnished": false,
+        "sort": "deposit_asc"
+      }
+    },
+    {
+      "name": "عبدی · ۰۹۱۹۸۰۹۶۰۵۶ · ۲نفر مجرد · ۲۰۰/۲۰",
+      "filter": {
+        "query": "",
+        "deals": [
+          "rent"
+        ],
+        "neighborhoods": [],
+        "types": [],
+        "statuses": [
+          "available"
+        ],
+        "minPrice": null,
+        "maxPrice": null,
+        "minDeposit": null,
+        "maxDeposit": 200000000,
+        "minRent": null,
+        "maxRent": 20000000,
+        "minArea": null,
+        "maxArea": null,
+        "bedrooms": [],
+        "minFloor": null,
+        "maxFloor": null,
+        "maxBuildingAge": null,
+        "parking": false,
+        "elevator": false,
+        "storage": false,
+        "furnished": false,
+        "sort": "deposit_asc"
+      }
+    },
+    {
+      "name": "جماعت · ۰۹۱۹۸۸۰۳۳۱۸ · ۳نفر · ۱۵۰/۱۵",
+      "filter": {
+        "query": "",
+        "deals": [
+          "rent"
+        ],
+        "neighborhoods": [],
+        "types": [],
+        "statuses": [
+          "available"
+        ],
+        "minPrice": null,
+        "maxPrice": null,
+        "minDeposit": null,
+        "maxDeposit": 150000000,
+        "minRent": null,
+        "maxRent": 15000000,
+        "minArea": null,
+        "maxArea": null,
+        "bedrooms": [],
+        "minFloor": null,
+        "maxFloor": null,
+        "maxBuildingAge": null,
+        "parking": false,
+        "elevator": false,
+        "storage": false,
+        "furnished": false,
+        "sort": "deposit_asc"
+      }
+    },
+    {
+      "name": "آذر · ۰۹۱۹۸۸۰۷۴۸۶ · ۴نفر · ۱۵۰/۱۵",
+      "filter": {
+        "query": "",
+        "deals": [
+          "rent"
+        ],
+        "neighborhoods": [],
+        "types": [],
+        "statuses": [
+          "available"
+        ],
+        "minPrice": null,
+        "maxPrice": null,
+        "minDeposit": null,
+        "maxDeposit": 150000000,
+        "minRent": null,
+        "maxRent": 15000000,
+        "minArea": null,
+        "maxArea": null,
+        "bedrooms": [],
+        "minFloor": null,
+        "maxFloor": null,
+        "maxBuildingAge": null,
+        "parking": false,
+        "elevator": false,
+        "storage": false,
+        "furnished": false,
+        "sort": "deposit_asc"
+      }
+    },
+    {
+      "name": "آقای قاسمی · ۰۹۳۰۰۶۷۴۵۹۲ · مجرد · ۱۰۰/۷",
+      "filter": {
+        "query": "",
+        "deals": [
+          "rent"
+        ],
+        "neighborhoods": [],
+        "types": [],
+        "statuses": [
+          "available"
+        ],
+        "minPrice": null,
+        "maxPrice": null,
+        "minDeposit": null,
+        "maxDeposit": 100000000,
+        "minRent": null,
+        "maxRent": 7000000,
+        "minArea": null,
+        "maxArea": null,
+        "bedrooms": [],
+        "minFloor": null,
+        "maxFloor": null,
+        "maxBuildingAge": null,
+        "parking": false,
+        "elevator": false,
+        "storage": false,
+        "furnished": false,
+        "sort": "deposit_asc"
+      }
+    },
+    {
+      "name": "خانم رضایی‌پور · ۰۹۹۴۴۱۰۲۸۹۷ · ۲نفر · ۱۰۰/۱۰ · جای خوب",
+      "filter": {
+        "query": "",
+        "deals": [
+          "rent"
+        ],
+        "neighborhoods": [],
+        "types": [],
+        "statuses": [
+          "available"
+        ],
+        "minPrice": null,
+        "maxPrice": null,
+        "minDeposit": null,
+        "maxDeposit": 100000000,
+        "minRent": null,
+        "maxRent": 10000000,
+        "minArea": null,
+        "maxArea": null,
+        "bedrooms": [],
+        "minFloor": null,
+        "maxFloor": null,
+        "maxBuildingAge": null,
+        "parking": false,
+        "elevator": false,
+        "storage": false,
+        "furnished": false,
+        "sort": "deposit_asc"
+      }
+    },
+    {
+      "name": "آقای بابایی · ۰۹۰۱۹۸۶۸۰۹۲ · ۴نفر · ۲۰۰/۱۰",
+      "filter": {
+        "query": "",
+        "deals": [
+          "rent"
+        ],
+        "neighborhoods": [],
+        "types": [],
+        "statuses": [
+          "available"
+        ],
+        "minPrice": null,
+        "maxPrice": null,
+        "minDeposit": null,
+        "maxDeposit": 200000000,
+        "minRent": null,
+        "maxRent": 10000000,
+        "minArea": null,
+        "maxArea": null,
+        "bedrooms": [],
+        "minFloor": null,
+        "maxFloor": null,
+        "maxBuildingAge": null,
+        "parking": false,
+        "elevator": false,
+        "storage": false,
+        "furnished": false,
+        "sort": "deposit_asc"
+      }
+    },
+    {
+      "name": "خانم کریمی · ۰۹۹۶۱۴۹۵۵۹۲ · ۳نفر · آزادی · ۱۵۰/۸",
+      "filter": {
+        "query": "میدان آزادی",
+        "deals": [
+          "rent"
+        ],
+        "neighborhoods": [],
+        "types": [],
+        "statuses": [
+          "available"
+        ],
+        "minPrice": null,
+        "maxPrice": null,
+        "minDeposit": null,
+        "maxDeposit": 150000000,
+        "minRent": null,
+        "maxRent": 8000000,
+        "minArea": null,
+        "maxArea": null,
+        "bedrooms": [],
+        "minFloor": null,
+        "maxFloor": null,
+        "maxBuildingAge": null,
+        "parking": false,
+        "elevator": false,
+        "storage": false,
+        "furnished": false,
+        "sort": "deposit_asc"
+      }
+    },
+    {
+      "name": "کاظمی · ۰۹۹۱۴۵۷۴۹۵۸ · ۲نفر · ویلایی",
+      "filter": {
+        "query": "",
+        "deals": [
+          "rent"
+        ],
+        "neighborhoods": [],
+        "types": [
+          "house",
+          "villa"
+        ],
+        "statuses": [
+          "available"
+        ],
+        "minPrice": null,
+        "maxPrice": null,
+        "minDeposit": null,
+        "maxDeposit": null,
+        "minRent": null,
+        "maxRent": null,
+        "minArea": null,
+        "maxArea": null,
+        "bedrooms": [],
+        "minFloor": null,
+        "maxFloor": null,
+        "maxBuildingAge": null,
+        "parking": false,
+        "elevator": false,
+        "storage": false,
+        "furnished": false,
+        "sort": "deposit_asc"
+      }
+    }
+  ]
+}

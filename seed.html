@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ورود داده از فایل ورد</title>
+<style>
+  body { font-family: Vazirmatn, Tahoma, sans-serif; background: #121212; color: #eee; display: grid; place-items: center; min-height: 100vh; margin: 0; }
+  .box { max-width: 28rem; padding: 1.5rem; text-align: center; }
+  .ok { color: #5FBF7F; } .err { color: #E57373; }
+  a { color: #D4AF37; }
+</style>
+</head>
+<body>
+<div class="box" id="msg">در حال وارد کردن املاک و متقاضیان…</div>
+<script>
+(async () => {
+  const el = document.getElementById('msg');
+  try {
+    const seed = await (await fetch('./seed-from-docx.json')).json();
+    const rid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const db = await new Promise((res, rej) => {
+      const r = indexedDB.open('khorramdarreh-estate', 1);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        if (!d.objectStoreNames.contains('props')) d.createObjectStore('props', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('photos')) d.createObjectStore('photos');
+        if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');
+      };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    await new Promise((res, rej) => {
+      const t = db.transaction(['props', 'kv'], 'readwrite');
+      const props = t.objectStore('props');
+      const kv = t.objectStore('kv');
+      props.clear();
+      const now = Date.now();
+      for (const m of seed.properties) {
+        props.put({
+          ...m,
+          id: rid('p'),
+          deal: m.deal || 'rent',
+          price: m.price ?? null,
+          deposit: m.deposit || 0,
+          rent: m.rent || 0,
+          photos: [],
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
+      kv.put({
+        neighborhoods: seed.neighborhoods || [],
+        savedFilters: seed.savedFilters || seed._savedFilters || [],
+      }, 'settings');
+      t.oncomplete = () => res();
+      t.onerror = () => rej(t.error);
+    });
+    db.close();
+    const nF = (seed.savedFilters || seed._savedFilters || []).length;
+    el.innerHTML = `<p class="ok">وارد شد: ${seed.properties.length} ملک · ${nF} متقاضی</p>
+      <p><a href="./#dashboard">باز کردن برنامه</a></p>`;
+    setTimeout(() => { location.href = './#dashboard'; }, 900);
+  } catch (e) {
+    el.innerHTML = `<p class="err">خطا: ${e.message || e}</p>`;
+  }
+})();
+</script>
+</body>
+</html>

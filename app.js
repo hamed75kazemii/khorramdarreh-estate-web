@@ -122,6 +122,29 @@ const bedLabel = b => b === 0 ? 'بدون اتاق' : b >= 4 ? fa(b) + ' و بی
 
 const F0 = () => ({ query: '', deals: [], neighborhoods: [], types: [], statuses: [], minPrice: null, maxPrice: null, minDeposit: null, maxDeposit: null, minRent: null, maxRent: null, minArea: null, maxArea: null, bedrooms: [], minFloor: null, maxFloor: null, maxBuildingAge: null, parking: false, elevator: false, storage: false, furnished: false, sort: 'newest' });
 const C0 = () => ({ ...F0(), deals: ['rent'], statuses: ['available'], sort: 'deposit_asc' });
+const newCustomer = (base = {}) => ({
+  id: null, name: '', phone: '', notes: '',
+  ...C0(),
+  createdAt: null, updatedAt: null,
+  ...structuredClone(base),
+});
+const customerLabel = c => c?.name?.trim() || 'مشتری';
+const customerPhone = c => phoneT(c?.phone || '');
+const customerMatches = c => applyF([...S.props], c);
+const byCustId = id => S.customers.find(c => c.id === id);
+const legacyCustomer = x => {
+  const raw = String(x?.name || '').trim();
+  const phone = ((raw.match(/(?:\+98|0)[0-9۰-۹٠-٩]{9,12}/) || [''])[0]);
+  return newCustomer({
+    id: rid('c'),
+    name: raw.replace(/(?:\+98|0)[0-9۰-۹٠-٩]{9,12}/g, '').replace(/[·•|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'مشتری قدیمی',
+    phone: latin(phone).replace(/[^\d+]/g, ''),
+    ...C0(),
+    ...(x?.filter && typeof x.filter === 'object' ? structuredClone(x.filter) : {}),
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  });
+};
 /** Sort options that make sense for the chosen deal types. */
 const sortKeys = f => Object.keys(SORTS).filter(k => f.deals.length === 1 && f.deals[0] === 'sale' ? !/deposit|rent/.test(k) : f.deals.length && !f.deals.includes('sale') ? !/price/.test(k) : true);
 
@@ -233,12 +256,12 @@ function localStore() {
 }
 
 /* ================= State ================= */
-const S = { props: [], nbs: [], saved: [], tab: 'dashboard', filter: F0(), cust: C0(), store: null, ready: false, sheet: null, persisted: false, usage: '', lastBackup: null };
+const S = { props: [], nbs: [], customers: [], tab: 'dashboard', filter: F0(), cust: newCustomer(), custSel: null, store: null, ready: false, sheet: null, persisted: false, usage: '', lastBackup: null };
 const $ = s => document.querySelector(s);
 const view = $('#view'), sheetEl = $('#sheet'), dlgEl = $('#dialog');
 const byId = id => S.props.find(p => p.id === id);
 
-function settingsDoc() { return { neighborhoods: S.nbs, savedFilters: S.saved }; }
+function settingsDoc() { return { neighborhoods: S.nbs, customers: S.customers.map(c => structuredClone(c)) }; }
 async function persistSettings() { try { await S.store.saveSettings(settingsDoc()); } catch (e) { toast(errText(e), true); } }
 function allNbs() {
   const extra = [...new Set(S.props.map(p => p.neighborhood).filter(n => n && !S.nbs.includes(n)))].sort();
@@ -351,7 +374,9 @@ function render() {
 function vDash() {
   const by = Object.fromEntries(STATUS_KEYS.map(k => [k, 0]));
   const byDeal = Object.fromEntries(DEAL_KEYS.map(k => [k, 0]));
+  const byCustDeal = Object.fromEntries(DEAL_KEYS.map(k => [k, 0]));
   S.props.forEach(p => { by[p.status] = (by[p.status] || 0) + 1; if (p.status !== 'archived') byDeal[p.deal]++; });
+  S.customers.forEach(c => { const d = c.deals[0] || 'rent'; byCustDeal[d] = (byCustDeal[d] || 0) + 1; });
   const recent = [...S.props].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 6);
   return `
   <button class="total" data-act="goList" data-st="">
@@ -363,6 +388,10 @@ function vDash() {
   </div>
   <div class="grid2" style="margin-top:10px">
     ${STATUS_KEYS.map(k => `<div class="card stat tap" data-act="goList" data-st="${k}"><span class="dot" style="background:${STATUS[k].hex}22;color:${STATUS[k].color}">${ic(STATUS[k].icon)}</span><span><b class="num">${group(by[k])}</b><span class="muted small">${STATUS[k].label}</span></span></div>`).join('')}
+  </div>
+  <div class="sec">مشتری‌ها</div>
+  <div class="grid3" style="margin-top:10px">
+    ${DEAL_KEYS.map(k => `<div class="card dealtile tap d-${k}" data-act="custQuick" data-deal="${k}">${ic(DEALS[k].icon)}<b class="num">${group(byCustDeal[k])}</b><span>مشتری ${DEALS[k].cust}</span></div>`).join('')}
   </div>
   <div class="sec">دسترسی سریع</div>
   <div class="grid3">
@@ -397,27 +426,38 @@ function vList() {
   <div id="results">${listResults()}</div>`;
 }
 
-function custResults() {
-  const f = S.cust, res = applyF([...S.props], f);
-  let h = `<div class="meta"><b style="font-size:17px">${group(res.length)} فایل مناسب</b>
-    <select class="in" id="custSort" aria-label="مرتب‌سازی">${sortKeys(f).map(k => `<option value="${k}" ${k === f.sort ? 'selected' : ''}>${SORTS[k]}</option>`).join('')}</select></div>`;
-  if (res.length) h += `<button class="btn ghost sm" data-act="custShare" style="margin-bottom:8px">${ic('share')}متن فهرست برای مشتری (بدون اطلاعات مالک)</button>`;
+function custResults(c = S.custSel ? byCustId(S.custSel) : null) {
+  if (!c) return `<div class="card">${empty('person', 'هنوز مشتری انتخاب نشده است', 'از لیست پایین یک مشتری را باز کنید یا مشتری جدید ثبت کنید.')}</div>`;
+  const res = customerMatches(c);
+  let h = `<div class="meta"><div><b style="font-size:17px">${group(res.length)} فایل مناسب برای ${esc(customerLabel(c))}</b><div class="muted small">${esc(DEALS[c.deals[0] || 'rent'].cust)}${c.phone ? ' · ' + esc(customerPhone(c)) : ''}</div></div>
+    <select class="in" id="custSort" aria-label="مرتب‌سازی">${sortKeys(c).map(k => `<option value="${k}" ${k === c.sort ? 'selected' : ''}>${SORTS[k]}</option>`).join('')}</select></div>`;
+  if (res.length) h += `<button class="btn ghost sm" data-act="custShare" data-id="${esc(c.id)}" style="margin-bottom:8px">${ic('share')}متن فهرست برای مشتری</button>`;
   if (!S.props.length) return h + empty('home', 'هنوز ملکی ثبت نشده است');
-  if (!res.length) return h + empty('search', 'فایلی با این شرایط نیست', f.deals[0] === 'sale' ? 'سقف بودجه را بالاتر ببرید، یا شرایط را کمتر کنید.' : 'سقف رهن یا اجاره را بالاتر ببرید، یا شرایط را کمتر کنید.');
+  if (!res.length) return h + empty('search', 'فایلی با این شرایط نیست', c.deals[0] === 'sale' ? 'سقف بودجه را بالاتر ببرید، یا شرایط را کمتر کنید.' : 'سقف رهن یا اجاره را بالاتر ببرید، یا شرایط را کمتر کنید.');
   return h + `<div class="list">${res.map(p => propCard(p, p.ownerPhone ? `<div class="row small" style="margin-top:4px"><a class="btn sm" href="tel:${esc(latin(p.ownerPhone))}" data-stop>${ic('phone')}${esc(p.ownerName || 'مالک')}</a><span class="phone muted">${esc(phoneT(p.ownerPhone))}</span></div>` : '')).join('')}</div>`;
+}
+function customerRow(c) {
+  const res = customerMatches(c).length, deal = c.deals[0] || 'rent';
+  return `<div class="card" style="padding:12px;margin-top:10px">
+    <div class="row"><div class="grow"><b>${esc(customerLabel(c))}</b><div class="muted small">${esc(customerPhone(c))}${c.notes ? ' · ' + esc(c.notes) : ''}</div></div><span class="st" style="color:var(--gold);border-color:var(--gold-2);background:var(--gold-3)">${ic(DEALS[deal].icon)}${esc(DEALS[deal].cust)}</span></div>
+    <div class="small muted" style="margin-top:8px">${res ? fa(res) + ' فایل مناسب' : 'فعلاً بدون فایل مناسب'}</div>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm" data-act="custPick" data-id="${esc(c.id)}">${ic('search')}فایل‌های مناسب</button><button class="btn ghost sm" data-act="custEdit" data-id="${esc(c.id)}">${ic('edit')}ویرایش</button><button class="btn ghost sm" data-act="custShare" data-id="${esc(c.id)}">${ic('share')}ارسال لیست</button><button class="x" data-act="custDel" data-id="${esc(c.id)}" style="color:var(--err)" aria-label="حذف">${ic('del')}</button></div>
+  </div>`;
 }
 function vCust() {
   const f = S.cust, nbs = allNbs(), deal = f.deals[0] || 'rent';
-  const avail = k => S.props.filter(p => p.deal === k && p.status === 'available').length;
+  const editing = !!f.id;
   return `
-  ${segHtml('custDeal', DEAL_KEYS.map(k => [k, 'مشتری ' + DEALS[k].cust, avail(k)]), deal)}
+  ${segHtml('custDeal', DEAL_KEYS.map(k => [k, 'مشتری ' + DEALS[k].cust, S.customers.filter(c => (c.deals[0] || 'rent') === k).length]), deal)}
   <div class="card hl" style="margin-top:12px">
-    <div class="row"><h2 class="grow" style="font-size:17px">خواسته‌های مشتری ${esc(DEALS[deal].cust)}</h2><button class="btn ghost sm" data-act="custReset">شروع دوباره</button></div>
+    <div class="row"><h2 class="grow" style="font-size:17px">${editing ? 'ویرایش مشتری' : 'ثبت مشتری جدید'}</h2><button class="btn ghost sm" data-act="custReset">${editing ? 'انصراف' : 'شروع دوباره'}</button></div>
     <div class="stack" style="margin-top:12px">
+      <div class="grid2"><label class="f"><span>نام مشتری *</span><input class="in" data-s="c" data-k="name" value="${esc(f.name || '')}" placeholder="مثلاً آقای احمدی"></label><label class="f"><span>شماره تماس</span><input class="in" inputmode="tel" dir="ltr" style="text-align:right" data-s="c" data-k="phone" value="${esc(fa(f.phone || ''))}" placeholder="۰۹۱۲... "></label></div>
       ${deal === 'sale' ? moneyIn('maxPrice', 'حداکثر بودجه خرید', f.maxPrice, 'c')
         : deal === 'mortgage' ? moneyIn('maxDeposit', 'حداکثر مبلغ رهن کامل', f.maxDeposit, 'c')
         : moneyIn('maxDeposit', 'حداکثر رهن (ودیعه)', f.maxDeposit, 'c') + moneyIn('maxRent', 'حداکثر اجاره ماهانه', f.maxRent, 'c')}
       ${numIn('minArea', 'حداقل متراژ', f.minArea, 'c', 'متر', '', 'dec')}
+      <label class="f"><span>یادداشت</span><textarea class="in" data-s="c" data-k="notes" placeholder="تعداد نفرات، محدوده، توضیح خاص">${esc(f.notes || '')}</textarea></label>
     </div>
     <div class="lbl">تعداد خواب</div>${chipsHtml(BEDS, f.bedrooms, 'c.bedrooms', bedLabel)}
     <div class="lbl">محله مورد نظر <small>بدون انتخاب: همه محله‌ها</small></div>
@@ -425,7 +465,10 @@ function vCust() {
     <div class="lbl">امکانات الزامی</div>${chipsHtml(AMEN.map(a => a[1]), AMEN.filter(a => f[a[1]]).map(a => a[1]), 'c.amen', k => AMEN.find(a => a[1] === k)[2], k => AMEN.find(a => a[1] === k)[3])}
     <div class="lbl">نوع ملک <small>بدون انتخاب: همه</small></div>${chipsHtml(TYPE_KEYS, f.types, 'c.types', k => TYPES[k].label)}
     <div style="margin-top:14px">${togHtml('custRes', '', f.statuses.includes('reserved'), 'فایل‌های رزرو شده هم نشان داده شود', '', 'clock')}</div>
+    <button class="btn pri block" data-act="custSave" style="margin-top:16px">${ic('save')}${editing ? 'ذخیره تغییرات مشتری' : 'ثبت مشتری'}</button>
   </div>
+  <div class="sec">مشتری‌ها</div>
+  ${S.customers.length ? `<div>${[...S.customers].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).map(customerRow).join('')}</div>` : `<div class="card">${empty('person', 'هنوز مشتری ثبت نشده است', 'از فرم بالا اولین مشتری را ثبت کنید.')}</div>`}
   <div id="cres" style="margin-top:18px">${custResults()}</div>`;
 }
 
@@ -446,8 +489,7 @@ function vSettings() {
   </div>
   <button class="btn block" data-act="nbAdd" style="margin-top:10px">${ic('plus')}افزودن محله</button>
 
-  ${S.saved.length ? `<div class="sec">فیلترهای ذخیره‌شده</div><div class="lst">${S.saved.map((s, i) => `<div>${ic('bookmark')}<span class="grow">${esc(s.name)}</span>
-    <button class="btn ghost sm" data-act="useSaved" data-i="${i}">اعمال</button><button class="x" data-act="delSaved" data-i="${i}" style="color:var(--err)" aria-label="حذف">${ic('del')}</button></div>`).join('')}</div>` : ''}
+  ${S.customers.length ? `<div class="sec">مشتری‌های ثبت‌شده</div><div class="lst">${[...S.customers].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 12).map(c => `<div>${ic('person')}<span class="grow">${esc(customerLabel(c))}<span class="muted small"> · ${esc(customerPhone(c))}</span></span><button class="btn ghost sm" data-act="custPick" data-id="${esc(c.id)}">باز کردن</button></div>`).join('')}</div>` : ''}
 
   <div class="sec">پشتیبان‌گیری و بازیابی</div>
   <div class="card stack">
@@ -464,7 +506,7 @@ function vSettings() {
 
   <div class="sec">درباره</div>
   <div class="card small muted" style="line-height:1.9"><b class="gold" style="font-size:15px">فایل‌یاب املاک خرمدره</b><br>
-    ${group(S.props.length)} ملک · ${group(allNbs().length)} محله<br>
+    ${group(S.props.length)} ملک · ${group(allNbs().length)} محله · ${group(S.customers.length)} مشتری<br>
     منطق فیلترها: بین شرط‌ها «و»، داخل هر گروه چندانتخابی «یا». بدون انتخاب وضعیت، همه به‌جز بایگانی نمایش داده می‌شوند.</div>`;
 }
 
@@ -659,8 +701,7 @@ async function cancelForm() {
 function shFilter(sh) {
   const f = sh.draft, nbs = allNbs();
   const body = `
-    ${S.saved.length ? `<div class="lbl">فیلترهای ذخیره‌شده</div><div class="chips">${S.saved.map((s, i) => `<button class="chip" data-act="loadSaved" data-i="${i}">${ic('bookmark')}${esc(s.name)}</button>`).join('')}</div>` : ''}
-    <div class="lbl">موقعیت</div>
+        <div class="lbl">موقعیت</div>
     <div class="search">${ic('search')}<input class="in" data-s="f" data-k="query" value="${esc(f.query)}" placeholder="جستجو در آدرس، خیابان، کد، مالک"></div>
     <div class="lbl">محله <small>هر کدام از موارد انتخاب‌شده</small></div>
     ${nbs.length ? chipsHtml(nbs, f.neighborhoods, 'f.neighborhoods', x => x) : '<p class="muted small">هنوز محله‌ای ثبت نشده است.</p>'}
@@ -682,7 +723,7 @@ function shFilter(sh) {
     ${chipsHtml(STATUS_KEYS, f.statuses, 'f.statuses', k => STATUS[k].label, k => STATUS[k].icon)}
     <div class="lbl">مرتب‌سازی</div>
     ${chipsHtml(sortKeys(f), [f.sort], 'f.sort', k => SORTS[k])}
-    <button class="btn block" data-act="saveCombo" style="margin-top:20px" ${activeCount(f) ? '' : 'disabled'}>${ic('bookmark')}ذخیره این ترکیب فیلتر</button>`;
+`; 
   return panel('فیلتر پیشرفته', body,
     `<button class="btn" data-act="fClear">پاک کردن همه</button><button class="btn pri" data-act="fApply" id="fApply">نمایش ${group(countF(S.props, f))} ملک</button>`);
 }
@@ -695,7 +736,7 @@ async function buildBackup(withPhotos) {
   const payload = {
     format: FORMAT, formatVersion: 1, schemaVersion: 1, app: 'فایل‌یاب املاک خرمدره (وب)',
     exportedAt: new Date().toISOString(), includesPhotos: !!withPhotos, neighborhoods: S.nbs,
-    savedFilters: S.saved.map(s => ({ name: s.name, filter: { ...F0(), ...structuredClone(s.filter) } })),
+    customers: S.customers.map(c => structuredClone(c)),
     properties: S.props.map(p => ({
       code: p.code, address: p.address, neighborhood: p.neighborhood, area: p.area ?? null, bedrooms: p.bedrooms ?? null,
       floor: p.floor ?? null, totalFloors: p.totalFloors ?? null, buildingAge: p.buildingAge ?? null, deal: p.deal, price: p.price ?? null, deposit: p.deposit, rent: p.rent,
@@ -779,10 +820,13 @@ function parseBackup(j) {
     } catch (msg) { errors.push(where(code) + (typeof msg === 'string' ? msg : 'داده‌های رکورد خوانا نیست.')); }
   });
   const nbs = [...new Set((Array.isArray(j.neighborhoods) ? j.neighborhoods : []).filter(n => typeof n === 'string' && n.trim()).map(n => n.trim()))];
-  const savedFilters = (Array.isArray(j.savedFilters) ? j.savedFilters : [])
+  const customers = (Array.isArray(j.customers) ? j.customers : [])
     .filter(x => x && typeof x === 'object' && typeof x.name === 'string' && x.name.trim())
-    .map(x => ({ name: x.name.trim(), filter: { ...F0(), ...(x.filter && typeof x.filter === 'object' ? structuredClone(x.filter) : {}) } }));
-  return { props, nbs, savedFilters, errors, warnings, photoData, exportedAt: Date.parse(j.exportedAt) || null };
+    .map(x => newCustomer({ ...structuredClone(x), id: x.id || rid('c'), name: x.name.trim(), phone: String(x.phone ?? ''), createdAt: x.createdAt || Date.now(), updatedAt: x.updatedAt || Date.now() }));
+  const legacySaved = (Array.isArray(j.savedFilters) ? j.savedFilters : [])
+    .filter(x => x && typeof x === 'object' && typeof x.name === 'string' && x.name.trim())
+    .map(legacyCustomer);
+  return { props, nbs, customers: customers.length ? customers : legacySaved, errors, warnings, photoData, exportedAt: Date.parse(j.exportedAt) || null };
 }
 const byPhotoExists = id => S.props.some(p => (p.photos || []).includes(id));
 async function dataUrlToBlob(u) { const r = await fetch(u); return r.blob(); }
@@ -791,12 +835,12 @@ async function importFile(file) {
   let parsed;
   try { parsed = parseBackup(JSON.parse(await file.text())); }
   catch (e) { toast(e instanceof SyntaxError ? 'محتوای فایل JSON معتبر نیست.' : e.message, true); return; }
-  const { props, nbs, savedFilters, errors, warnings, photoData, exportedAt } = parsed;
+  const { props, nbs, customers, errors, warnings, photoData, exportedAt } = parsed;
   const nPh = Object.keys(photoData).length;
   const issues = [...errors, ...warnings].slice(0, 30);
   const mode = await dialog('بازیابی پشتیبان', `
     <p>${esc(file.name)}${exportedAt ? ' · ' + jdate(exportedAt) : ''}</p>
-    <p style="color:var(--ok)">${group(props.length)} ملک معتبر · ${group(nPh)} عکس · ${group(nbs.length)} محله · ${group(savedFilters.length)} فیلتر/متقاضی</p>
+    <p style="color:var(--ok)">${group(props.length)} ملک معتبر · ${group(nPh)} عکس · ${group(nbs.length)} محله · ${group(customers.length)} مشتری</p>
     ${errors.length ? `<p style="color:var(--err)">${group(errors.length)} رکورد نامعتبر (وارد نمی‌شود)</p>` : ''}
     ${warnings.length ? `<p style="color:var(--res)">${group(warnings.length)} هشدار</p>` : ''}
     ${issues.length ? `<pre class="copy" style="max-height:140px">${esc(issues.join('\n'))}</pre>` : ''}
@@ -829,16 +873,18 @@ async function importFile(file) {
       try { await retry(() => S.store.delProp(old.id)); S.props = S.props.filter(x => x.id !== old.id); } catch { failed++; }
     }
     S.nbs = nbs;
-    S.saved = savedFilters;
+    S.customers = customers;
+    S.custSel = customers[0]?.id || null;
   } else {
     S.nbs = [...new Set([...S.nbs, ...nbs])];
-    const byName = new Map(S.saved.map(s => [s.name, s]));
-    for (const s of savedFilters) byName.set(s.name, s);
-    S.saved = [...byName.values()];
+    const byKey = new Map(S.customers.map(c => [`${c.name}|${c.phone}`, c]));
+    for (const c of customers) byKey.set(`${c.name}|${c.phone}`, c);
+    S.customers = [...byKey.values()];
+    S.custSel = S.custSel && byCustId(S.custSel) ? S.custSel : (S.customers[0]?.id || null);
   }
   await persistSettings();
   S.filter = F0(); render();
-  toast(`بازیابی انجام شد: ${group(ins)} ملک جدید، ${group(upd)} به‌روز، ${group(photosDone)} عکس، ${group(savedFilters.length)} متقاضی${failed ? ` · ${group(failed)} مورد ناموفق` : ''}`, failed > 0);
+  toast(`بازیابی انجام شد: ${group(ins)} ملک جدید، ${group(upd)} به‌روز، ${group(photosDone)} عکس، ${group(customers.length)} مشتری${failed ? ` · ${group(failed)} مورد ناموفق` : ''}`, failed > 0);
 }
 function upsertQuiet(p) { const i = S.props.findIndex(x => x.id === p.id); if (i >= 0) S.props[i] = p; else S.props.push(p); }
 
@@ -869,6 +915,7 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'goList': S.filter = { ...F0(), statuses: a.dataset.st ? [a.dataset.st] : [], deals: a.dataset.deal ? [a.dataset.deal] : [] }; setTab('properties'); break;
+    case 'custQuick': { const v = a.dataset.deal || 'rent'; S.cust = newCustomer({ ...S.cust, deals: [v], maxPrice: null, maxDeposit: null, maxRent: null, sort: v === 'sale' ? 'price_asc' : 'deposit_asc' }); setTab('customer'); break; }
     case 'filters': openSheet('filter', null, { draft: structuredClone(S.filter) }); break;
     case 'rmF': { const d = describe(S.filter)[i]; if (d) { S.filter = { ...S.filter, ...d[1] }; S._keepScroll = true; render(); } break; }
     case 'clearF': S.filter = { ...F0(), sort: S.filter.sort, deals: S.filter.deals }; render(); break;
@@ -882,20 +929,30 @@ document.addEventListener('click', async e => {
     case 'fTog': sh.draft[a.dataset.k] = !sh.draft[a.dataset.k]; renderSheet(true); break;
     case 'fClear': sh.draft = { ...F0(), sort: sh.draft.sort, deals: sh.draft.deals }; renderSheet(true); break;
     case 'fApply': S.filter = sh.draft; closeSheet(); render(); break;
-    case 'loadSaved': sh.draft = structuredClone(S.saved[i].filter); renderSheet(true); break;
-    case 'saveCombo': {
-      const name = await promptBoxSafe('ذخیره ترکیب فیلتر', '', 'مثلاً: دوخوابه زیر ۵۰۰ میلیون');
-      if (!name) break;
-      S.saved = [...S.saved.filter(s => s.name !== name), { name, filter: structuredClone(sh.draft) }];
-      await persistSettings(); toast('فیلتر «' + name + '» ذخیره شد'); renderSheet(true); break;
+    case 'custReset': { const d = S.cust.deals[0] || 'rent'; S.cust = newCustomer({ deals: [d], statuses: ['available'], sort: d === 'sale' ? 'price_asc' : 'deposit_asc' }); render(); break; }
+    case 'custSave': {
+      const name = (S.cust.name || '').trim();
+      const phone = latin(S.cust.phone || '').replace(/[^\d+]/g, '');
+      if (!name) { toast('نام مشتری را وارد کنید', true); break; }
+      const wasEdit = !!S.cust.id;
+      const now = Date.now();
+      const c = newCustomer({ ...S.cust, id: S.cust.id || rid('c'), name, phone, updatedAt: now, createdAt: S.cust.createdAt || now });
+      S.customers = [c, ...S.customers.filter(x => x.id !== c.id)];
+      S.cust = newCustomer({ deals: [c.deals[0] || 'rent'], statuses: ['available'], sort: c.deals[0] === 'sale' ? 'price_asc' : 'deposit_asc' });
+      S.custSel = c.id;
+      await persistSettings();
+      render();
+      toast(wasEdit ? 'مشتری به‌روز شد' : 'مشتری ثبت شد');
+      break;
     }
-    case 'useSaved': S.filter = structuredClone(S.saved[i].filter); setTab('properties'); break;
-    case 'delSaved': if (await confirmBox('حذف فیلتر ذخیره‌شده', `فیلتر «${S.saved[i].name}» حذف شود؟`, 'حذف', true)) { S.saved = S.saved.filter((_, j) => j !== i); await persistSettings(); render(); } break;
-    case 'custReset': { const d = S.cust.deals[0] || 'rent'; S.cust = { ...C0(), deals: [d], sort: d === 'sale' ? 'price_asc' : 'deposit_asc' }; render(); break; }
+    case 'custPick': S.custSel = id; setTab('customer'); break;
+    case 'custEdit': { const c = byCustId(id); if (!c) break; S.cust = newCustomer(c); S.custSel = c.id; setTab('customer'); break; }
+    case 'custDel': { const c = byCustId(id); if (!c) break; if (!(await confirmBox('حذف مشتری', `مشتری «${customerLabel(c)}» حذف شود؟`, 'حذف', true))) break; S.customers = S.customers.filter(x => x.id !== c.id); if (S.custSel === c.id) S.custSel = S.customers[0]?.id || null; if (S.cust.id === c.id) S.cust = newCustomer(); await persistSettings(); render(); break; }
     case 'custRes': S.cust.statuses = S.cust.statuses.includes('reserved') ? ['available'] : ['available', 'reserved']; S._keepScroll = true; render(); break;
     case 'custShare': {
-      const res = applyF([...S.props], S.cust).slice(0, 15);
-      const t = `فایل‌های پیشنهادی (${DEALS[S.cust.deals[0] || 'rent'].cust}):\n` + res.map(p => `\n▫️ کد ${fa(p.code)} · ${TYPES[p.type]?.label || ''}${p.neighborhood ? ' · ' + p.neighborhood : ''}\n   ${p.deal === 'sale' ? 'قیمت ' + (p.price == null ? '—' : compact(p.price)) : p.deal === 'mortgage' ? 'رهن کامل ' + compact(p.deposit) : 'رهن ' + compact(p.deposit) + ' · اجاره ' + compact(p.rent)}${p.area != null ? ' · ' + areaT(p.area) : ''}${p.bedrooms != null ? ' · ' + fa(p.bedrooms) + ' خواب' : ''}`).join('\n');
+      const c = byCustId(id || S.custSel); if (!c) { toast('ابتدا یک مشتری را انتخاب کنید', true); break; }
+      const res = customerMatches(c).slice(0, 15);
+      const t = `فایل‌های پیشنهادی برای ${customerLabel(c)} (${DEALS[c.deals[0] || 'rent'].cust}):\n` + res.map(p => `\n▫️ کد ${fa(p.code)} · ${TYPES[p.type]?.label || ''}${p.neighborhood ? ' · ' + p.neighborhood : ''}\n   ${p.deal === 'sale' ? 'قیمت ' + (p.price == null ? '—' : compact(p.price)) : p.deal === 'mortgage' ? 'رهن کامل ' + compact(p.deposit) : 'رهن ' + compact(p.deposit) + ' · اجاره ' + compact(p.rent)}${p.area != null ? ' · ' + areaT(p.area) : ''}${p.bedrooms != null ? ' · ' + fa(p.bedrooms) + ' خواب' : ''}`).join('\n');
       copyText(t, 'فهرست برای مشتری'); break;
     }
     case 'shareProp': {
@@ -932,7 +989,7 @@ document.addEventListener('click', async e => {
     case 'rmPhoto': sh.draft.photos.splice(i, 1); sh.dirty = true; refreshStrip(); break;
     case 'dDeal': sh.draft.deal = a.dataset.v; sh.dirty = true; renderSheet(true); break;
     case 'dealTab': { const v = a.dataset.v; S.filter = { ...S.filter, deals: v ? [v] : [] }; if (!sortKeys(S.filter).includes(S.filter.sort)) S.filter.sort = 'newest'; render(); break; }
-    case 'custDeal': { const v = a.dataset.v; S.cust = { ...S.cust, deals: [v], maxPrice: null, maxDeposit: null, maxRent: null, sort: v === 'sale' ? 'price_asc' : 'deposit_asc' }; render(); break; }
+    case 'custDeal': { const v = a.dataset.v; S.cust = newCustomer({ ...S.cust, deals: [v], maxPrice: null, maxDeposit: null, maxRent: null, sort: v === 'sale' ? 'price_asc' : 'deposit_asc' }); render(); break; }
     case 'amen': sh.draft[a.dataset.k] = !sh.draft[a.dataset.k]; sh.dirty = true; a.classList.toggle('on'); break;
     case 'saveProp': saveDraft(); break;
     case 'nbAdd': {
@@ -948,7 +1005,7 @@ document.addEventListener('click', async e => {
       for (const p of used) { const np = { ...p, neighborhood: to, updatedAt: Date.now() }; try { await retry(() => S.store.saveProp(np)); upsertQuiet(np); } catch (er) { toast(errText(er), true); } }
       S.nbs = S.nbs.includes(to) ? S.nbs.filter(n => n !== from) : S.nbs.map(n => n === from ? to : n);
       const fix = f => ({ ...f, neighborhoods: f.neighborhoods.map(n => n === from ? to : n) });
-      S.filter = fix(S.filter); S.cust = fix(S.cust);
+      S.filter = fix(S.filter); S.cust = newCustomer(fix(S.cust)); S.customers = S.customers.map(c => newCustomer({ ...fix(c), id: c.id, name: c.name, phone: c.phone, notes: c.notes, createdAt: c.createdAt, updatedAt: Date.now() }));
       await persistSettings(); render(); toast('نام محله تغییر کرد'); break;
     }
     case 'nbDel': {
@@ -986,12 +1043,12 @@ document.addEventListener('input', e => {
   } else v = el.value;
   if (scope === 'd') { S.sheet.draft[k] = v; S.sheet.dirty = true; if (S.sheet.errors?.[k]) { delete S.sheet.errors[k]; el.classList.remove('bad'); } }
   else if (scope === 'f') { S.sheet.draft[k] = typeof v === 'string' ? v : v; updateFilterCount(); }
-  else if (scope === 'c') { S.cust[k] = v; $('#cres').innerHTML = custResults(); }
+  else if (scope === 'c') { S.cust[k] = v; $('#cres').innerHTML = custResults(byCustId(S.custSel)); }
 });
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'sortSel') { S.filter.sort = el.value; $('#results').innerHTML = listResults(); }
-  else if (el.id === 'custSort') { S.cust.sort = el.value; $('#cres').innerHTML = custResults(); }
+  else if (el.id === 'custSort') { const c = byCustId(S.custSel); if (c) { c.sort = el.value; c.updatedAt = Date.now(); persistSettings(); $('#cres').innerHTML = custResults(c); render(); } }
   else if (el.dataset.s === 'd' && el.tagName === 'SELECT') { S.sheet.draft[el.dataset.k] = el.value; S.sheet.dirty = true; }
   else if (el.id === 'photoInput') { addPhotos([...el.files]); el.value = ''; }
   else if (el.id === 'backupInput') { const f = el.files[0]; el.value = ''; if (f) importFile(f); }
@@ -1055,7 +1112,8 @@ render();
     },
     st => {
       S.nbs = Array.isArray(st.neighborhoods) ? [...st.neighborhoods] : [];
-      S.saved = Array.isArray(st.savedFilters) ? st.savedFilters.map(x => ({ name: x.name, filter: { ...F0(), ...structuredClone(x.filter) } })) : [];
+      S.customers = Array.isArray(st.customers) ? st.customers.map(x => newCustomer(x)) : Array.isArray(st.savedFilters) ? st.savedFilters.map(legacyCustomer) : [];
+      S.custSel = S.custSel && byCustId(S.custSel) ? S.custSel : (S.customers[0]?.id || null);
       gotSettings = true;
       if (S.ready && !S.sheet) { S._keepScroll = true; render(); }
       done();
