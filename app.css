@@ -188,6 +188,7 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .info svg{width:20px;height:20px;color:var(--gold2);flex:none}
 .info small{display:block;color:var(--mute);font-size:12px}
 .info b{font-size:14.5px}
+.cust-card{padding:12px}.cust-card-on{border-color:var(--gold2);box-shadow:0 0 0 1px var(--gold3) inset}.cust-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.cust-cell{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.cust-cell small{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}.cust-cell b{display:block;font-size:13px;line-height:1.8}
 .am{display:flex;flex-wrap:wrap;gap:8px}
 .am span{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:12px;border:1px solid var(--gold2);font-size:14px}
 .am span.no{border-color:var(--line);color:var(--arch);text-decoration:line-through}
@@ -226,7 +227,7 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .lst .grow{flex:1}
 .lst svg{width:20px;height:20px;color:var(--gold)}
 pre.copy{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;font:13px/1.9 Vazirmatn,sans-serif;max-height:40vh;overflow:auto;margin:0}
-@media (max-width:380px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.ph{width:88px}}
+@media (max-width:380px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.cust-grid{grid-template-columns:1fr}.ph{width:88px}}
 
 /* deal types: فروشی / رهنی / اجاره‌ای */
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}

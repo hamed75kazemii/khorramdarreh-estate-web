@@ -128,8 +128,29 @@ const newCustomer = (base = {}) => ({
   createdAt: null, updatedAt: null,
   ...structuredClone(base),
 });
-const customerLabel = c => c?.name?.trim() || 'مشتری';
+const customerLabel = c => c?.name?.trim() || 'متقاضی';
 const customerPhone = c => phoneT(c?.phone || '');
+const customerBudget = c => {
+  const d = c?.deals?.[0] || 'rent';
+  if (d === 'sale') return c?.maxPrice ? 'تا ' + compact(c.maxPrice) : 'ثبت نشده';
+  if (d === 'mortgage') return c?.maxDeposit ? 'تا ' + compact(c.maxDeposit) : 'ثبت نشده';
+  const bits = [];
+  if (c?.maxDeposit) bits.push('رهن تا ' + compact(c.maxDeposit));
+  if (c?.maxRent) bits.push('اجاره تا ' + compact(c.maxRent));
+  return bits.join(' · ') || 'ثبت نشده';
+};
+const customerMeta = c => {
+  const out = [];
+  if (c?.minArea) out.push('از ' + areaT(c.minArea));
+  if (c?.bedrooms?.length) out.push(c.bedrooms.map(bedLabel).join('، '));
+  if (c?.neighborhoods?.length) out.push(c.neighborhoods.join('، '));
+  return out;
+};
+const customerNeeds = c => [
+  c?.types?.length ? c.types.map(k => TYPES[k]?.label || '').filter(Boolean).join('، ') : 'همه',
+  AMEN.filter(([, k]) => c?.[k]).map(([, , l]) => l).join('، ') || 'ندارد',
+  c?.statuses?.includes('reserved') ? 'آزاد و رزرو' : 'فقط آزاد',
+];
 const customerMatches = c => applyF([...S.props], c);
 const byCustId = id => S.customers.find(c => c.id === id);
 const legacyCustomer = x => {
@@ -137,7 +158,7 @@ const legacyCustomer = x => {
   const phone = ((raw.match(/(?:\+98|0)[0-9۰-۹٠-٩]{9,12}/) || [''])[0]);
   return newCustomer({
     id: rid('c'),
-    name: raw.replace(/(?:\+98|0)[0-9۰-۹٠-٩]{9,12}/g, '').replace(/[·•|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'مشتری قدیمی',
+    name: raw.replace(/(?:\+98|0)[0-9۰-۹٠-٩]{9,12}/g, '').replace(/[·•|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'متقاضی قدیمی',
     phone: latin(phone).replace(/[^\d+]/g, ''),
     ...C0(),
     ...(x?.filter && typeof x.filter === 'object' ? structuredClone(x.filter) : {}),
@@ -361,7 +382,20 @@ const numIn = (key, label, val, scope, suf = '', ph = '', kind = 'int') =>
 /* ================= Views ================= */
 function render() {
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
-  $('#fab').hidden = !S.ready || !(S.tab === 'dashboard' || S.tab === 'properties');
+  const fab = $('#fab');
+  if (fab) {
+    const show = S.ready && ['properties', 'customer'].includes(S.tab);
+    fab.hidden = !show;
+    if (S.tab === 'customer') {
+      fab.dataset.act = 'newCust';
+      fab.setAttribute('aria-label', 'ثبت متقاضی جدید');
+      fab.querySelector('span').textContent = 'ثبت متقاضی';
+    } else {
+      fab.dataset.act = 'new';
+      fab.setAttribute('aria-label', 'ثبت ملک جدید');
+      fab.querySelector('span').textContent = 'ثبت ملک';
+    }
+  }
   if (!S.ready) return;
   const y = window.scrollY;
   view.innerHTML = ({ dashboard: vDash, properties: vList, customer: vCust, settings: vSettings })[S.tab]();
@@ -389,19 +423,18 @@ function vDash() {
   <div class="grid2" style="margin-top:10px">
     ${STATUS_KEYS.map(k => `<div class="card stat tap" data-act="goList" data-st="${k}"><span class="dot" style="background:${STATUS[k].hex}22;color:${STATUS[k].color}">${ic(STATUS[k].icon)}</span><span><b class="num">${group(by[k])}</b><span class="muted small">${STATUS[k].label}</span></span></div>`).join('')}
   </div>
-  <div class="sec">مشتری‌ها</div>
+  <div class="sec">متقاضی‌ها</div>
   <div class="grid3" style="margin-top:10px">
-    ${DEAL_KEYS.map(k => `<div class="card dealtile tap d-${k}" data-act="custQuick" data-deal="${k}">${ic(DEALS[k].icon)}<b class="num">${group(byCustDeal[k])}</b><span>مشتری ${DEALS[k].cust}</span></div>`).join('')}
+    ${DEAL_KEYS.map(k => `<div class="card dealtile tap d-${k}" data-act="custQuick" data-deal="${k}">${ic(DEALS[k].icon)}<b class="num">${group(byCustDeal[k])}</b><span>متقاضی ${DEALS[k].cust}</span></div>`).join('')}
   </div>
   <div class="sec">دسترسی سریع</div>
-  <div class="grid3">
-    <div class="card qa tap" data-act="new">${ic('plus')}ثبت ملک</div>
+  <div class="grid2">
     <div class="card qa tap" data-act="tab" data-t="properties">${ic('search')}جستجوی املاک</div>
-    <div class="card qa tap" data-act="tab" data-t="customer">${ic('person')}فایل برای مشتری</div>
+    <div class="card qa tap" data-act="tab" data-t="customer">${ic('person')}متقاضی‌ها</div>
   </div>
   <div class="sec"><span class="grow">آخرین املاک ثبت‌شده</span>${S.props.length ? '<button class="btn ghost sm" data-act="goList" data-st="">همه</button>' : ''}</div>
   ${recent.length ? `<div class="list">${recent.map(p => propCard(p)).join('')}</div>`
-    : `<div class="card">${empty('home', 'هنوز ملکی ثبت نشده است', 'اولین فایل اجاره را ثبت کنید تا اینجا نمایش داده شود.', '<button class="btn pri" data-act="new" style="margin-top:14px">' + ic('plus') + 'ثبت اولین ملک</button>')}</div>`}`;
+    : `<div class="card">${empty('home', 'هنوز ملکی ثبت نشده است', 'از بخش املاک اولین فایل را ثبت کنید.', '<button class="btn" data-act="tab" data-t="properties" style="margin-top:14px">' + ic('search') + 'رفتن به املاک</button>')}</div>`}`;
 }
 
 function listResults() {
@@ -427,49 +460,39 @@ function vList() {
 }
 
 function custResults(c = S.custSel ? byCustId(S.custSel) : null) {
-  if (!c) return `<div class="card">${empty('person', 'هنوز مشتری انتخاب نشده است', 'از لیست پایین یک مشتری را باز کنید یا مشتری جدید ثبت کنید.')}</div>`;
+  if (!c) return `<div class="card">${empty('person', 'هنوز متقاضی انتخاب نشده است', 'از لیست پایین یک متقاضی را باز کنید یا متقاضی جدید ثبت کنید.')}</div>`;
   const res = customerMatches(c);
   let h = `<div class="meta"><div><b style="font-size:17px">${group(res.length)} فایل مناسب برای ${esc(customerLabel(c))}</b><div class="muted small">${esc(DEALS[c.deals[0] || 'rent'].cust)}${c.phone ? ' · ' + esc(customerPhone(c)) : ''}</div></div>
     <select class="in" id="custSort" aria-label="مرتب‌سازی">${sortKeys(c).map(k => `<option value="${k}" ${k === c.sort ? 'selected' : ''}>${SORTS[k]}</option>`).join('')}</select></div>`;
-  if (res.length) h += `<button class="btn ghost sm" data-act="custShare" data-id="${esc(c.id)}" style="margin-bottom:8px">${ic('share')}متن فهرست برای مشتری</button>`;
+  if (res.length) h += `<button class="btn ghost sm" data-act="custShare" data-id="${esc(c.id)}" style="margin-bottom:8px">${ic('share')}متن فهرست برای متقاضی</button>`;
   if (!S.props.length) return h + empty('home', 'هنوز ملکی ثبت نشده است');
   if (!res.length) return h + empty('search', 'فایلی با این شرایط نیست', c.deals[0] === 'sale' ? 'سقف بودجه را بالاتر ببرید، یا شرایط را کمتر کنید.' : 'سقف رهن یا اجاره را بالاتر ببرید، یا شرایط را کمتر کنید.');
   return h + `<div class="list">${res.map(p => propCard(p, p.ownerPhone ? `<div class="row small" style="margin-top:4px"><a class="btn sm" href="tel:${esc(latin(p.ownerPhone))}" data-stop>${ic('phone')}${esc(p.ownerName || 'مالک')}</a><span class="phone muted">${esc(phoneT(p.ownerPhone))}</span></div>` : '')).join('')}</div>`;
 }
 function customerRow(c) {
   const res = customerMatches(c).length, deal = c.deals[0] || 'rent';
-  return `<div class="card" style="padding:12px;margin-top:10px">
-    <div class="row"><div class="grow"><b>${esc(customerLabel(c))}</b><div class="muted small">${esc(customerPhone(c))}${c.notes ? ' · ' + esc(c.notes) : ''}</div></div><span class="st" style="color:var(--gold);border-color:var(--gold-2);background:var(--gold-3)">${ic(DEALS[deal].icon)}${esc(DEALS[deal].cust)}</span></div>
-    <div class="small muted" style="margin-top:8px">${res ? fa(res) + ' فایل مناسب' : 'فعلاً بدون فایل مناسب'}</div>
-    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm" data-act="custPick" data-id="${esc(c.id)}">${ic('search')}فایل‌های مناسب</button><button class="btn ghost sm" data-act="custEdit" data-id="${esc(c.id)}">${ic('edit')}ویرایش</button><button class="btn ghost sm" data-act="custShare" data-id="${esc(c.id)}">${ic('share')}ارسال لیست</button><button class="x" data-act="custDel" data-id="${esc(c.id)}" style="color:var(--err)" aria-label="حذف">${ic('del')}</button></div>
+  const meta = customerMeta(c), needs = customerNeeds(c);
+  return `<div class="card cust-card ${S.custSel === c.id ? 'cust-card-on' : ''}" style="margin-top:10px">
+    <div class="row"><div class="grow"><b>${esc(customerLabel(c))}</b><div class="muted small">${esc(customerPhone(c)) || 'شماره ثبت نشده'}${c.notes ? ' · ' + esc(c.notes) : ''}</div></div><span class="st" style="color:var(--gold);border-color:var(--gold-2);background:var(--gold-3)">${ic(DEALS[deal].icon)}${esc(DEALS[deal].cust)}</span></div>
+    <div class="cust-grid">
+      <div class="cust-cell"><small>بودجه</small><b>${esc(customerBudget(c))}</b></div>
+      <div class="cust-cell"><small>فایل مناسب</small><b>${res ? fa(res) + ' مورد' : 'ندارد'}</b></div>
+      <div class="cust-cell"><small>متراژ/خواب</small><b>${esc(meta.slice(0, 2).join(' · ') || 'ثبت نشده')}</b></div>
+      <div class="cust-cell"><small>محله</small><b>${esc(c.neighborhoods?.join('، ') || 'همه محله‌ها')}</b></div>
+      <div class="cust-cell"><small>نوع ملک</small><b>${esc(needs[0])}</b></div>
+      <div class="cust-cell"><small>شرایط</small><b>${esc([needs[1], needs[2]].filter(Boolean).join(' · '))}</b></div>
+    </div>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm" data-act="custOpen" data-id="${esc(c.id)}">${ic('search')}باز کردن</button><button class="btn ghost sm" data-act="custEdit" data-id="${esc(c.id)}">${ic('edit')}ویرایش</button><button class="btn ghost sm" data-act="custShare" data-id="${esc(c.id)}">${ic('share')}ارسال لیست</button><button class="x" data-act="custDel" data-id="${esc(c.id)}" style="color:var(--err)" aria-label="حذف">${ic('del')}</button></div>
   </div>`;
 }
 function vCust() {
-  const f = S.cust, nbs = allNbs(), deal = f.deals[0] || 'rent';
-  const editing = !!f.id;
+  const counts = Object.fromEntries(DEAL_KEYS.map(k => [k, S.customers.filter(c => (c.deals[0] || 'rent') === k).length]));
   return `
-  ${segHtml('custDeal', DEAL_KEYS.map(k => [k, 'مشتری ' + DEALS[k].cust, S.customers.filter(c => (c.deals[0] || 'rent') === k).length]), deal)}
-  <div class="card hl" style="margin-top:12px">
-    <div class="row"><h2 class="grow" style="font-size:17px">${editing ? 'ویرایش مشتری' : 'ثبت مشتری جدید'}</h2><button class="btn ghost sm" data-act="custReset">${editing ? 'انصراف' : 'شروع دوباره'}</button></div>
-    <div class="stack" style="margin-top:12px">
-      <div class="grid2"><label class="f"><span>نام مشتری *</span><input class="in" data-s="c" data-k="name" value="${esc(f.name || '')}" placeholder="مثلاً آقای احمدی"></label><label class="f"><span>شماره تماس</span><input class="in" inputmode="tel" dir="ltr" style="text-align:right" data-s="c" data-k="phone" value="${esc(fa(f.phone || ''))}" placeholder="۰۹۱۲... "></label></div>
-      ${deal === 'sale' ? moneyIn('maxPrice', 'حداکثر بودجه خرید', f.maxPrice, 'c')
-        : deal === 'mortgage' ? moneyIn('maxDeposit', 'حداکثر مبلغ رهن کامل', f.maxDeposit, 'c')
-        : moneyIn('maxDeposit', 'حداکثر رهن (ودیعه)', f.maxDeposit, 'c') + moneyIn('maxRent', 'حداکثر اجاره ماهانه', f.maxRent, 'c')}
-      ${numIn('minArea', 'حداقل متراژ', f.minArea, 'c', 'متر', '', 'dec')}
-      <label class="f"><span>یادداشت</span><textarea class="in" data-s="c" data-k="notes" placeholder="تعداد نفرات، محدوده، توضیح خاص">${esc(f.notes || '')}</textarea></label>
-    </div>
-    <div class="lbl">تعداد خواب</div>${chipsHtml(BEDS, f.bedrooms, 'c.bedrooms', bedLabel)}
-    <div class="lbl">محله مورد نظر <small>بدون انتخاب: همه محله‌ها</small></div>
-    ${nbs.length ? chipsHtml(nbs, f.neighborhoods, 'c.neighborhoods', x => x) : '<p class="muted small">محله‌ای ثبت نشده است.</p>'}
-    <div class="lbl">امکانات الزامی</div>${chipsHtml(AMEN.map(a => a[1]), AMEN.filter(a => f[a[1]]).map(a => a[1]), 'c.amen', k => AMEN.find(a => a[1] === k)[2], k => AMEN.find(a => a[1] === k)[3])}
-    <div class="lbl">نوع ملک <small>بدون انتخاب: همه</small></div>${chipsHtml(TYPE_KEYS, f.types, 'c.types', k => TYPES[k].label)}
-    <div style="margin-top:14px">${togHtml('custRes', '', f.statuses.includes('reserved'), 'فایل‌های رزرو شده هم نشان داده شود', '', 'clock')}</div>
-    <button class="btn pri block" data-act="custSave" style="margin-top:16px">${ic('save')}${editing ? 'ذخیره تغییرات مشتری' : 'ثبت مشتری'}</button>
+  <div class="grid3" style="margin-top:12px">
+    ${DEAL_KEYS.map(k => `<div class="card dealtile tap d-${k}" data-act="custQuick" data-deal="${k}">${ic(DEALS[k].icon)}<b class="num">${group(counts[k])}</b><span>متقاضی ${DEALS[k].cust}</span></div>`).join('')}
   </div>
-  <div class="sec">مشتری‌ها</div>
-  ${S.customers.length ? `<div>${[...S.customers].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).map(customerRow).join('')}</div>` : `<div class="card">${empty('person', 'هنوز مشتری ثبت نشده است', 'از فرم بالا اولین مشتری را ثبت کنید.')}</div>`}
-  <div id="cres" style="margin-top:18px">${custResults()}</div>`;
+  <div class="sec">متقاضی‌ها</div>
+  ${S.customers.length ? `<div>${[...S.customers].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).map(customerRow).join('')}</div>` : `<div class="card">${empty('person', 'هنوز متقاضی ثبت نشده است', 'از دکمه بالا اولین متقاضی را ثبت کنید.')}</div>`}`;
 }
 
 function vSettings() {
@@ -489,7 +512,7 @@ function vSettings() {
   </div>
   <button class="btn block" data-act="nbAdd" style="margin-top:10px">${ic('plus')}افزودن محله</button>
 
-  ${S.customers.length ? `<div class="sec">مشتری‌های ثبت‌شده</div><div class="lst">${[...S.customers].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 12).map(c => `<div>${ic('person')}<span class="grow">${esc(customerLabel(c))}<span class="muted small"> · ${esc(customerPhone(c))}</span></span><button class="btn ghost sm" data-act="custPick" data-id="${esc(c.id)}">باز کردن</button></div>`).join('')}</div>` : ''}
+  ${S.customers.length ? `<div class="sec">متقاضی‌های ثبت‌شده</div><div class="lst">${[...S.customers].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 12).map(c => `<div>${ic('person')}<span class="grow">${esc(customerLabel(c))}<span class="muted small"> · ${esc(customerPhone(c))}</span></span><button class="btn ghost sm" data-act="custPick" data-id="${esc(c.id)}">باز کردن</button></div>`).join('')}</div>` : ''}
 
   <div class="sec">پشتیبان‌گیری و بازیابی</div>
   <div class="card stack">
@@ -506,7 +529,7 @@ function vSettings() {
 
   <div class="sec">درباره</div>
   <div class="card small muted" style="line-height:1.9"><b class="gold" style="font-size:15px">فایل‌یاب املاک خرمدره</b><br>
-    ${group(S.props.length)} ملک · ${group(allNbs().length)} محله · ${group(S.customers.length)} مشتری<br>
+    ${group(S.props.length)} ملک · ${group(allNbs().length)} محله · ${group(S.customers.length)} متقاضی<br>
     منطق فیلترها: بین شرط‌ها «و»، داخل هر گروه چندانتخابی «یا». بدون انتخاب وضعیت، همه به‌جز بایگانی نمایش داده می‌شوند.</div>`;
 }
 
@@ -516,12 +539,54 @@ function closeSheet() { S.sheet = null; sheetEl.hidden = true; sheetEl.innerHTML
 function renderSheet(keepScroll = false) {
   const sh = S.sheet; if (!sh) return;
   const prev = sheetEl.querySelector('.panel-b')?.scrollTop || 0;
-  sheetEl.innerHTML = ({ details: shDetails, form: shForm, filter: shFilter })[sh.kind](sh);
+  sheetEl.innerHTML = ({ details: shDetails, form: shForm, filter: shFilter, custDetails: shCustDetails, custForm: shCustForm })[sh.kind](sh);
   sheetEl.hidden = false;
   if (keepScroll) { const b = sheetEl.querySelector('.panel-b'); if (b) b.scrollTop = prev; }
 }
 const panel = (title, body, foot = '', left = '') =>
   `<div class="panel"><div class="panel-h"><button class="x" data-act="close" aria-label="بستن">${ic('back')}</button><h2>${title}</h2>${left}</div><div class="panel-b">${body}</div>${foot ? `<div class="panel-f">${foot}</div>` : ''}</div>`;
+
+function shCustForm(sh) {
+  const D = sh.draft, nbs = allNbs(), deal = D.deals[0] || 'rent';
+  const body = `
+    <div class="lbl" style="margin-top:4px">نوع درخواست</div>
+    ${segHtml('custDeal', DEAL_KEYS.map(k => [k, 'متقاضی ' + DEALS[k].cust]), deal)}
+    <div class="stack" style="margin-top:12px">
+      <div class="grid2"><label class="f"><span>نام متقاضی *</span><input class="in" data-s="c" data-k="name" value="${esc(D.name || '')}" placeholder="مثلاً آقای احمدی"></label><label class="f"><span>شماره تماس</span><input class="in" inputmode="tel" dir="ltr" style="text-align:right" data-s="c" data-k="phone" value="${esc(fa(D.phone || ''))}" placeholder="۰۹۱۲... "></label></div>
+      ${deal === 'sale' ? moneyIn('maxPrice', 'حداکثر بودجه خرید', D.maxPrice, 'c')
+        : deal === 'mortgage' ? moneyIn('maxDeposit', 'حداکثر مبلغ رهن کامل', D.maxDeposit, 'c')
+        : moneyIn('maxDeposit', 'حداکثر رهن (ودیعه)', D.maxDeposit, 'c') + moneyIn('maxRent', 'حداکثر اجاره ماهانه', D.maxRent, 'c')}
+      ${numIn('minArea', 'حداقل متراژ', D.minArea, 'c', 'متر', '', 'dec')}
+      <label class="f"><span>یادداشت</span><textarea class="in" data-s="c" data-k="notes" placeholder="تعداد نفرات، محدوده، توضیح خاص">${esc(D.notes || '')}</textarea></label>
+    </div>
+    <div class="lbl">تعداد خواب</div>${chipsHtml(BEDS, D.bedrooms, 'c.bedrooms', bedLabel)}
+    <div class="lbl">محله مورد نظر <small>بدون انتخاب: همه محله‌ها</small></div>
+    ${nbs.length ? chipsHtml(nbs, D.neighborhoods, 'c.neighborhoods', x => x) : '<p class="muted small">محله‌ای ثبت نشده است.</p>'}
+    <div class="lbl">امکانات الزامی</div>${chipsHtml(AMEN.map(a => a[1]), AMEN.filter(a => D[a[1]]).map(a => a[1]), 'c.amen', k => AMEN.find(a => a[1] === k)[2], k => AMEN.find(a => a[1] === k)[3])}
+    <div class="lbl">نوع ملک <small>بدون انتخاب: همه</small></div>${chipsHtml(TYPE_KEYS, D.types, 'c.types', k => TYPES[k].label)}
+    <div style="margin-top:14px">${togHtml('custRes', '', D.statuses.includes('reserved'), 'فایل‌های رزرو شده هم نشان داده شود', '', 'clock')}</div>`;
+  return panel(D.id ? 'ویرایش متقاضی' : 'ثبت متقاضی جدید', body,
+    `<button class="btn pri" data-act="custSave">${ic('save')}${D.id ? 'ذخیره تغییرات' : 'ثبت متقاضی'}</button>`);
+}
+function shCustDetails(sh) {
+  const c = byCustId(sh.arg);
+  if (!c) return panel('متقاضی', empty('person', 'این متقاضی پیدا نشد', 'ممکن است حذف شده باشد.'));
+  const deal = c.deals[0] || 'rent', res = customerMatches(c);
+  return panel(`<span class="code">${esc(customerLabel(c))}</span>`, `
+    <div class="row" style="margin-top:6px"><span class="st" style="color:var(--gold);border-color:var(--gold-2);background:var(--gold-3)">${ic(DEALS[deal].icon)}${esc(DEALS[deal].cust)}</span><span class="grow muted small">${esc(customerPhone(c)) || 'شماره ثبت نشده'}</span></div>
+    <div class="cust-grid" style="margin-top:14px">
+      <div class="cust-cell"><small>بودجه</small><b>${esc(customerBudget(c))}</b></div>
+      <div class="cust-cell"><small>فایل مناسب</small><b>${res.length ? fa(res.length) + ' مورد' : 'ندارد'}</b></div>
+      <div class="cust-cell"><small>محله</small><b>${esc(c.neighborhoods?.join('، ') || 'همه محله‌ها')}</b></div>
+      <div class="cust-cell"><small>متراژ / خواب</small><b>${esc(customerMeta(c).slice(0, 2).join(' · ') || 'ثبت نشده')}</b></div>
+      <div class="cust-cell"><small>نوع ملک</small><b>${esc(customerNeeds(c)[0])}</b></div>
+      <div class="cust-cell"><small>شرایط</small><b>${esc([customerNeeds(c)[1], customerNeeds(c)[2]].filter(Boolean).join(' · '))}</b></div>
+    </div>
+    ${c.notes ? `<div class="sec">یادداشت</div><div class="card muted" style="white-space:pre-line;line-height:1.9">${esc(c.notes)}</div>` : ''}
+    <div class="sec">فایل‌های مناسب</div>
+    ${res.length ? `<div class="list">${res.map(p => propCard(p, p.ownerPhone ? `<div class="row small" style="margin-top:4px"><a class="btn sm" href="tel:${esc(latin(p.ownerPhone))}" data-stop>${ic('phone')}${esc(p.ownerName || 'مالک')}</a><span class="phone muted">${esc(phoneT(p.ownerPhone))}</span></div>` : '')).join('')}</div>` : `<div class="card">${empty('search', 'فایلی با این شرایط نیست', deal === 'sale' ? 'سقف بودجه را بالاتر ببرید، یا شرایط را کمتر کنید.' : 'سقف رهن یا اجاره را بالاتر ببرید، یا شرایط را کمتر کنید.')}</div>`}`,
+    `<button class="btn" data-act="custShare" data-id="${esc(c.id)}">${ic('share')}ارسال لیست</button><button class="btn pri" data-act="custEdit" data-id="${esc(c.id)}">${ic('edit')}ویرایش</button>`);
+}
 
 function shDetails(sh) {
   const p = byId(sh.arg);
@@ -556,7 +621,7 @@ function shDetails(sh) {
     ${p.description ? `<div class="sec">توضیحات</div><div class="card" style="white-space:pre-line;line-height:1.9">${esc(p.description)}</div>` : ''}
     ${p.notes ? `<div class="sec">یادداشت خصوصی</div><div class="card muted" style="white-space:pre-line;line-height:1.9">${esc(p.notes)}</div>` : ''}
     <p class="muted small" style="text-align:center;margin-top:18px">ثبت: ${jdate(p.createdAt)} · آخرین ویرایش: ${jdate(p.updatedAt)}</p>
-    <button class="btn ghost block" data-act="shareProp" data-id="${esc(p.id)}">${ic('share')}متن مشخصات برای مشتری (بدون اطلاعات مالک)</button>
+    <button class="btn ghost block" data-act="shareProp" data-id="${esc(p.id)}">${ic('share')}متن مشخصات برای متقاضی (بدون اطلاعات مالک)</button>
     <button class="btn danger block" data-act="delProp" data-id="${esc(p.id)}" style="margin-top:10px">${ic('del')}حذف ملک</button>`,
     `<button class="btn" data-act="status" data-id="${esc(p.id)}">${ic('swap')}تغییر وضعیت</button><button class="btn pri" data-act="edit" data-id="${esc(p.id)}">${ic('edit')}ویرایش</button>`);
 }
@@ -840,7 +905,7 @@ async function importFile(file) {
   const issues = [...errors, ...warnings].slice(0, 30);
   const mode = await dialog('بازیابی پشتیبان', `
     <p>${esc(file.name)}${exportedAt ? ' · ' + jdate(exportedAt) : ''}</p>
-    <p style="color:var(--ok)">${group(props.length)} ملک معتبر · ${group(nPh)} عکس · ${group(nbs.length)} محله · ${group(customers.length)} مشتری</p>
+    <p style="color:var(--ok)">${group(props.length)} ملک معتبر · ${group(nPh)} عکس · ${group(nbs.length)} محله · ${group(customers.length)} متقاضی</p>
     ${errors.length ? `<p style="color:var(--err)">${group(errors.length)} رکورد نامعتبر (وارد نمی‌شود)</p>` : ''}
     ${warnings.length ? `<p style="color:var(--res)">${group(warnings.length)} هشدار</p>` : ''}
     ${issues.length ? `<pre class="copy" style="max-height:140px">${esc(issues.join('\n'))}</pre>` : ''}
@@ -884,7 +949,7 @@ async function importFile(file) {
   }
   await persistSettings();
   S.filter = F0(); render();
-  toast(`بازیابی انجام شد: ${group(ins)} ملک جدید، ${group(upd)} به‌روز، ${group(photosDone)} عکس، ${group(customers.length)} مشتری${failed ? ` · ${group(failed)} مورد ناموفق` : ''}`, failed > 0);
+  toast(`بازیابی انجام شد: ${group(ins)} ملک جدید، ${group(upd)} به‌روز، ${group(photosDone)} عکس، ${group(customers.length)} متقاضی${failed ? ` · ${group(failed)} مورد ناموفق` : ''}`, failed > 0);
 }
 function upsertQuiet(p) { const i = S.props.findIndex(x => x.id === p.id); if (i >= 0) S.props[i] = p; else S.props.push(p); }
 
@@ -907,7 +972,9 @@ document.addEventListener('click', async e => {
     case 'new': openSheet('form', null, { draft: newDraft(), added: [] }); break;
     case 'open': openSheet('details', id); break;
     case 'close':
-      if (sh?.kind === 'form') await cancelForm(); else closeSheet();
+      if (sh?.kind === 'form') await cancelForm();
+      else if (sh?.kind === 'custForm' && sh.dirty && !(await confirmBox('خروج بدون ذخیره؟', 'تغییرات متقاضی ذخیره نشده‌اند و از بین می‌روند.', 'خروج', true))) break;
+      else closeSheet();
       break;
     case 'edit': {
       const p = byId(id); if (!p) break;
@@ -915,7 +982,7 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'goList': S.filter = { ...F0(), statuses: a.dataset.st ? [a.dataset.st] : [], deals: a.dataset.deal ? [a.dataset.deal] : [] }; setTab('properties'); break;
-    case 'custQuick': { const v = a.dataset.deal || 'rent'; S.cust = newCustomer({ ...S.cust, deals: [v], maxPrice: null, maxDeposit: null, maxRent: null, sort: v === 'sale' ? 'price_asc' : 'deposit_asc' }); setTab('customer'); break; }
+    case 'custQuick': { const v = a.dataset.deal || 'rent'; setTab('customer'); openSheet('custForm', null, { draft: newCustomer({ deals: [v], statuses: ['available'], sort: v === 'sale' ? 'price_asc' : 'deposit_asc' }) }); break; }
     case 'filters': openSheet('filter', null, { draft: structuredClone(S.filter) }); break;
     case 'rmF': { const d = describe(S.filter)[i]; if (d) { S.filter = { ...S.filter, ...d[1] }; S._keepScroll = true; render(); } break; }
     case 'clearF': S.filter = { ...F0(), sort: S.filter.sort, deals: S.filter.deals }; render(); break;
@@ -923,37 +990,38 @@ document.addEventListener('click', async e => {
       const [scope, key] = a.dataset.g.split('.'), v = chipValue(a.dataset.g, a.dataset.v);
       if (scope === 'd') { sh.draft[key] = v; sh.dirty = true; renderSheet(true); }
       else if (scope === 'f') { const f = sh.draft; if (key === 'sort') f.sort = v; else f[key] = toggleIn(f[key], v); if (!sortKeys(f).includes(f.sort)) f.sort = 'newest'; renderSheet(true); }
-      else if (scope === 'c') { const f = S.cust; if (key === 'amen') f[v] = !f[v]; else f[key] = toggleIn(f[key], v); S._keepScroll = true; render(); }
+      else if (scope === 'c' && sh?.kind === 'custForm') { const f = sh.draft; if (key === 'amen') f[v] = !f[v]; else f[key] = toggleIn(f[key], v); sh.dirty = true; renderSheet(true); }
       break;
     }
     case 'fTog': sh.draft[a.dataset.k] = !sh.draft[a.dataset.k]; renderSheet(true); break;
     case 'fClear': sh.draft = { ...F0(), sort: sh.draft.sort, deals: sh.draft.deals }; renderSheet(true); break;
     case 'fApply': S.filter = sh.draft; closeSheet(); render(); break;
-    case 'custReset': { const d = S.cust.deals[0] || 'rent'; S.cust = newCustomer({ deals: [d], statuses: ['available'], sort: d === 'sale' ? 'price_asc' : 'deposit_asc' }); render(); break; }
+    case 'newCust': openSheet('custForm', null, { draft: newCustomer() }); break;
+    case 'custOpen': S.custSel = id; openSheet('custDetails', id); break;
     case 'custSave': {
-      const name = (S.cust.name || '').trim();
-      const phone = latin(S.cust.phone || '').replace(/[^\d+]/g, '');
-      if (!name) { toast('نام مشتری را وارد کنید', true); break; }
-      const wasEdit = !!S.cust.id;
+      const D = sh?.draft;
+      if (!D) break;
+      const name = (D.name || '').trim();
+      const phone = latin(D.phone || '').replace(/[^\d+]/g, '');
+      if (!name) { toast('نام متقاضی را وارد کنید', true); break; }
+      const wasEdit = !!D.id;
       const now = Date.now();
-      const c = newCustomer({ ...S.cust, id: S.cust.id || rid('c'), name, phone, updatedAt: now, createdAt: S.cust.createdAt || now });
+      const c = newCustomer({ ...D, id: D.id || rid('c'), name, phone, updatedAt: now, createdAt: D.createdAt || now });
       S.customers = [c, ...S.customers.filter(x => x.id !== c.id)];
-      S.cust = newCustomer({ deals: [c.deals[0] || 'rent'], statuses: ['available'], sort: c.deals[0] === 'sale' ? 'price_asc' : 'deposit_asc' });
       S.custSel = c.id;
       await persistSettings();
-      render();
-      toast(wasEdit ? 'مشتری به‌روز شد' : 'مشتری ثبت شد');
+      S.sheet = { kind: 'custDetails', arg: c.id }; renderSheet(); render();
+      toast(wasEdit ? 'متقاضی به‌روز شد' : 'متقاضی ثبت شد');
       break;
     }
-    case 'custPick': S.custSel = id; setTab('customer'); break;
-    case 'custEdit': { const c = byCustId(id); if (!c) break; S.cust = newCustomer(c); S.custSel = c.id; setTab('customer'); break; }
-    case 'custDel': { const c = byCustId(id); if (!c) break; if (!(await confirmBox('حذف مشتری', `مشتری «${customerLabel(c)}» حذف شود؟`, 'حذف', true))) break; S.customers = S.customers.filter(x => x.id !== c.id); if (S.custSel === c.id) S.custSel = S.customers[0]?.id || null; if (S.cust.id === c.id) S.cust = newCustomer(); await persistSettings(); render(); break; }
-    case 'custRes': S.cust.statuses = S.cust.statuses.includes('reserved') ? ['available'] : ['available', 'reserved']; S._keepScroll = true; render(); break;
+    case 'custEdit': { const c = byCustId(id); if (!c) break; openSheet('custForm', id, { draft: newCustomer(c) }); break; }
+    case 'custDel': { const c = byCustId(id); if (!c) break; if (!(await confirmBox('حذف متقاضی', `متقاضی «${customerLabel(c)}» حذف شود؟`, 'حذف', true))) break; S.customers = S.customers.filter(x => x.id !== c.id); if (S.custSel === c.id) S.custSel = S.customers[0]?.id || null; await persistSettings(); closeSheet(); render(); break; }
+    case 'custRes': if (sh?.kind === 'custForm') { sh.draft.statuses = sh.draft.statuses.includes('reserved') ? ['available'] : ['available', 'reserved']; renderSheet(true); } break;
     case 'custShare': {
-      const c = byCustId(id || S.custSel); if (!c) { toast('ابتدا یک مشتری را انتخاب کنید', true); break; }
+      const c = byCustId(id || S.custSel); if (!c) { toast('ابتدا یک متقاضی را انتخاب کنید', true); break; }
       const res = customerMatches(c).slice(0, 15);
       const t = `فایل‌های پیشنهادی برای ${customerLabel(c)} (${DEALS[c.deals[0] || 'rent'].cust}):\n` + res.map(p => `\n▫️ کد ${fa(p.code)} · ${TYPES[p.type]?.label || ''}${p.neighborhood ? ' · ' + p.neighborhood : ''}\n   ${p.deal === 'sale' ? 'قیمت ' + (p.price == null ? '—' : compact(p.price)) : p.deal === 'mortgage' ? 'رهن کامل ' + compact(p.deposit) : 'رهن ' + compact(p.deposit) + ' · اجاره ' + compact(p.rent)}${p.area != null ? ' · ' + areaT(p.area) : ''}${p.bedrooms != null ? ' · ' + fa(p.bedrooms) + ' خواب' : ''}`).join('\n');
-      copyText(t, 'فهرست برای مشتری'); break;
+      copyText(t, 'فهرست برای متقاضی'); break;
     }
     case 'shareProp': {
       const p = byId(id); if (!p) break;
@@ -961,7 +1029,7 @@ document.addEventListener('click', async e => {
       const t = [`🏠 ${TYPES[p.type]?.label || ''} ${DEALS[p.deal].label} — کد ${fa(p.code)}`, p.neighborhood && `📍 محله: ${p.neighborhood}`, moneyText(p), p.area != null && `📐 متراژ: ${areaT(p.area)}`,
         p.bedrooms != null && `🛏 ${fa(p.bedrooms)} خواب`, p.floor != null && `🏢 ${floorT(p.floor)}${p.totalFloors != null ? ' از ' + fa(p.totalFloors) : ''}`,
         am.length && `✨ ${am.join('، ')}`, p.description && '\n' + p.description].filter(Boolean).join('\n');
-      copyText(t, 'مشخصات برای مشتری'); break;
+      copyText(t, 'مشخصات برای متقاضی'); break;
     }
     case 'copyPhone': navigator.clipboard?.writeText(a.dataset.v).then(() => toast('شماره کپی شد'), () => toast('کپی نشد', true)); break;
     case 'status': {
@@ -989,7 +1057,7 @@ document.addEventListener('click', async e => {
     case 'rmPhoto': sh.draft.photos.splice(i, 1); sh.dirty = true; refreshStrip(); break;
     case 'dDeal': sh.draft.deal = a.dataset.v; sh.dirty = true; renderSheet(true); break;
     case 'dealTab': { const v = a.dataset.v; S.filter = { ...S.filter, deals: v ? [v] : [] }; if (!sortKeys(S.filter).includes(S.filter.sort)) S.filter.sort = 'newest'; render(); break; }
-    case 'custDeal': { const v = a.dataset.v; S.cust = newCustomer({ ...S.cust, deals: [v], maxPrice: null, maxDeposit: null, maxRent: null, sort: v === 'sale' ? 'price_asc' : 'deposit_asc' }); render(); break; }
+    case 'custDeal': { const v = a.dataset.v; if (sh?.kind === 'custForm') { sh.draft = newCustomer({ ...sh.draft, deals: [v], maxPrice: null, maxDeposit: null, maxRent: null, sort: v === 'sale' ? 'price_asc' : 'deposit_asc' }); renderSheet(true); } break; }
     case 'amen': sh.draft[a.dataset.k] = !sh.draft[a.dataset.k]; sh.dirty = true; a.classList.toggle('on'); break;
     case 'saveProp': saveDraft(); break;
     case 'nbAdd': {
@@ -1043,12 +1111,12 @@ document.addEventListener('input', e => {
   } else v = el.value;
   if (scope === 'd') { S.sheet.draft[k] = v; S.sheet.dirty = true; if (S.sheet.errors?.[k]) { delete S.sheet.errors[k]; el.classList.remove('bad'); } }
   else if (scope === 'f') { S.sheet.draft[k] = typeof v === 'string' ? v : v; updateFilterCount(); }
-  else if (scope === 'c') { S.cust[k] = v; $('#cres').innerHTML = custResults(byCustId(S.custSel)); }
+  else if (scope === 'c' && S.sheet?.kind === 'custForm') { S.sheet.draft[k] = v; S.sheet.dirty = true; }
 });
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'sortSel') { S.filter.sort = el.value; $('#results').innerHTML = listResults(); }
-  else if (el.id === 'custSort') { const c = byCustId(S.custSel); if (c) { c.sort = el.value; c.updatedAt = Date.now(); persistSettings(); $('#cres').innerHTML = custResults(c); render(); } }
+  else if (el.id === 'custSort') { const c = byCustId(S.custSel); if (c) { c.sort = el.value; c.updatedAt = Date.now(); persistSettings(); if (S.sheet?.kind === 'custDetails') renderSheet(true); else render(); } }
   else if (el.dataset.s === 'd' && el.tagName === 'SELECT') { S.sheet.draft[el.dataset.k] = el.value; S.sheet.dirty = true; }
   else if (el.id === 'photoInput') { addPhotos([...el.files]); el.value = ''; }
   else if (el.id === 'backupInput') { const f = el.files[0]; el.value = ''; if (f) importFile(f); }
