@@ -151,7 +151,8 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .list>*+*{margin-top:10px}
 
 /* list toolbar */
-.toolbar{display:flex;gap:10px;align-items:center}
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.toolbar + .seg,.active + .seg{margin-top:2px}
 .search{position:relative;flex:1}
 .search svg{position:absolute;inset-inline-start:14px;top:14px;width:22px;height:22px;color:var(--mute);pointer-events:none}
 .search .in{padding-inline-start:46px}
@@ -193,7 +194,7 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .am span{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:12px;border:1px solid var(--gold2);font-size:14px}
 .am span.no{border-color:var(--line);color:var(--arch);text-decoration:line-through}
 .am svg{width:16px;height:16px}
-.phone{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.phone{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;display:inline-block}
 .viewer{position:fixed;inset:0;z-index:70;background:#000;display:flex;flex-direction:column}
 .viewer .gal{flex:1;height:auto;border-radius:0;background:#000}
 .viewer .gal img{object-fit:contain;cursor:default}

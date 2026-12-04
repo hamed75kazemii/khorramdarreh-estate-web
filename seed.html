@@ -16,9 +16,49 @@
 <script>
 (async () => {
   const el = document.getElementById('msg');
+  const DIG = { '۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9' };
+  const latin = s => String(s || '').replace(/[۰-۹٠-٩]/g, ch => DIG[ch] || ch);
+  const rid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const F0 = () => ({ query: '', deals: [], neighborhoods: [], types: [], statuses: [], minPrice: null, maxPrice: null, minDeposit: null, maxDeposit: null, minRent: null, maxRent: null, minArea: null, maxArea: null, bedrooms: [], minFloor: null, maxFloor: null, maxBuildingAge: null, parking: false, elevator: false, storage: false, furnished: false, sort: 'newest' });
+  const C0 = () => ({ ...F0(), deals: ['rent'], statuses: ['available'], sort: 'deposit_asc' });
+  const toCustomer = (x) => {
+    const raw = String(x?.name || '').trim();
+    const parts = raw.split(/[·•|]+/).map(s => s.trim()).filter(Boolean);
+    let phone = '', nameParts = [], noteParts = [];
+    for (const p of parts) {
+      const m = p.match(/(?:\+98|[0۰٠])[0-9۰-۹٠-٩]{9,12}/);
+      if (m && !phone) {
+        phone = m[0];
+        const rest = (p.slice(0, m.index) + p.slice(m.index + m[0].length)).trim().replace(/^[-–\s]+|[-–\s]+$/g, '');
+        if (rest) (nameParts.length ? noteParts : nameParts).push(rest);
+      } else if (!nameParts.length) nameParts.push(p);
+      else noteParts.push(p);
+    }
+    const filt = x?.filter && typeof x.filter === 'object' ? structuredClone(x.filter) : {};
+    let notes = noteParts.join(' · ');
+    if (Array.isArray(filt.deals) && filt.deals.length > 1) {
+      const labels = { sale: 'خرید', mortgage: 'رهن', rent: 'اجاره' };
+      notes = [notes, 'درخواست: ' + filt.deals.map(d => labels[d] || d).join('، ')].filter(Boolean).join(' · ');
+      filt.deals = [filt.deals[0]];
+    }
+    const now = Date.now();
+    return {
+      id: rid('c'),
+      name: nameParts.join(' ').trim() || 'متقاضی قدیمی',
+      phone: latin(phone).replace(/[^\d+]/g, ''),
+      notes,
+      ...C0(),
+      ...filt,
+      createdAt: now,
+      updatedAt: now,
+    };
+  };
   try {
     const seed = await (await fetch('./seed-from-docx.json')).json();
-    const rid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const saved = seed.savedFilters || seed._savedFilters || [];
+    const customers = (Array.isArray(seed.customers) && seed.customers.length
+      ? seed.customers.map(c => ({ ...c, id: rid('c'), createdAt: Date.now(), updatedAt: Date.now() }))
+      : saved.map(toCustomer));
     const db = await new Promise((res, rej) => {
       const r = indexedDB.open('khorramdarreh-estate', 1);
       r.onupgradeneeded = () => {
@@ -51,16 +91,16 @@
       }
       kv.put({
         neighborhoods: seed.neighborhoods || [],
-        savedFilters: seed.savedFilters || seed._savedFilters || [],
+        customers,
+        savedFilters: [],
       }, 'settings');
       t.oncomplete = () => res();
       t.onerror = () => rej(t.error);
     });
     db.close();
-    const nF = (seed.savedFilters || seed._savedFilters || []).length;
-    el.innerHTML = `<p class="ok">وارد شد: ${seed.properties.length} ملک · ${nF} متقاضی</p>
-      <p><a href="./#dashboard">باز کردن برنامه</a></p>`;
-    setTimeout(() => { location.href = './#dashboard'; }, 900);
+    el.innerHTML = `<p class="ok">وارد شد: ${seed.properties.length} ملک · ${customers.length} متقاضی</p>
+      <p><a href="./#customer">باز کردن متقاضی‌ها</a></p>`;
+    setTimeout(() => { location.href = './#customer'; }, 900);
   } catch (e) {
     el.innerHTML = `<p class="err">خطا: ${e.message || e}</p>`;
   }
