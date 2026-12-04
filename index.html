@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فایل‌یاب املاک خرمدره</title>
+<meta name="theme-color" content="#121212">
+<meta name="description" content="مدیریت شخصی فایل‌های اجاره خرمدره — آفلاین، اطلاعات فقط روی گوشی">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="فایل‌یاب املاک">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2 11h3v9h14v-9h3L12 3Zm0 3.2 5 4V18H7v-7.8l5-4Zm0 4.3a1.6 1.6 0 0 0-.7 3l-.6 3h2.6l-.6-3a1.6 1.6 0 0 0-.7-3Z"/></svg></span>
+      <div>
+        <h1>فایل‌یاب املاک خرمدره</h1>
+        <p id="today" class="muted small"></p>
+      </div>
+    </div>
+    <span id="sync" class="sync" hidden></span>
+  </header>
+  <div id="banner" hidden></div>
+  <main id="view" aria-live="polite">
+    <div class="loading"><span class="spinner"></span><span>در حال بارگذاری اطلاعات…</span></div>
+  </main>
+  <nav class="tabs" aria-label="بخش‌ها">
+    <button data-tab="dashboard"><svg viewBox="0 0 24 24"><path d="M3 3h8v10H3V3Zm10 0h8v6h-8V3ZM3 15h8v6H3v-6Zm10-4h8v10h-8V11Z"/></svg><span>داشبورد</span></button>
+    <button data-tab="properties"><svg viewBox="0 0 24 24"><path d="M12 3 2 11h3v9h6v-6h2v6h6v-9h3L12 3Z"/></svg><span>املاک</span></button>
+    <button data-tab="customer"><svg viewBox="0 0 24 24"><path d="M10 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 10c4.4 0 8 1.8 8 4v2H2v-2c0-2.2 3.6-4 8-4Zm9.5-6.5 1.4 1.4-4 4-2.3-2.3 1.4-1.4.9.9 2.6-2.6Z"/></svg><span>مشتری</span></button>
+    <button data-tab="settings"><svg viewBox="0 0 24 24"><path d="m19.4 13 .1-1-.1-1 2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3h-4l-.3 2.6a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11l-.1 1 .1 1-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1L11 21h4l.3-2.4c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2-1.6ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg><span>تنظیمات</span></button>
+  </nav>
+  <button id="fab" class="fab" data-act="new" aria-label="ثبت ملک جدید"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"/></svg><span>ثبت ملک</span></button>
+</div>
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true"></div>
+<div id="dialog" class="dialog-wrap" hidden></div>
+<div id="toast" class="toast" hidden></div>
+<input id="photoInput" type="file" accept="image/*" multiple hidden>
+<input id="backupInput" type="file" accept=".json,application/json,text/plain" hidden>
+<script src="app.js"></script>
+</body>
+</html>
