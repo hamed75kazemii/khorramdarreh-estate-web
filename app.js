@@ -695,6 +695,7 @@ async function buildBackup(withPhotos) {
   const payload = {
     format: FORMAT, formatVersion: 1, schemaVersion: 1, app: 'فایل‌یاب املاک خرمدره (وب)',
     exportedAt: new Date().toISOString(), includesPhotos: !!withPhotos, neighborhoods: S.nbs,
+    savedFilters: S.saved.map(s => ({ name: s.name, filter: { ...F0(), ...structuredClone(s.filter) } })),
     properties: S.props.map(p => ({
       code: p.code, address: p.address, neighborhood: p.neighborhood, area: p.area ?? null, bedrooms: p.bedrooms ?? null,
       floor: p.floor ?? null, totalFloors: p.totalFloors ?? null, buildingAge: p.buildingAge ?? null, deal: p.deal, price: p.price ?? null, deposit: p.deposit, rent: p.rent,
@@ -778,7 +779,10 @@ function parseBackup(j) {
     } catch (msg) { errors.push(where(code) + (typeof msg === 'string' ? msg : 'داده‌های رکورد خوانا نیست.')); }
   });
   const nbs = [...new Set((Array.isArray(j.neighborhoods) ? j.neighborhoods : []).filter(n => typeof n === 'string' && n.trim()).map(n => n.trim()))];
-  return { props, nbs, errors, warnings, photoData, exportedAt: Date.parse(j.exportedAt) || null };
+  const savedFilters = (Array.isArray(j.savedFilters) ? j.savedFilters : [])
+    .filter(x => x && typeof x === 'object' && typeof x.name === 'string' && x.name.trim())
+    .map(x => ({ name: x.name.trim(), filter: { ...F0(), ...(x.filter && typeof x.filter === 'object' ? structuredClone(x.filter) : {}) } }));
+  return { props, nbs, savedFilters, errors, warnings, photoData, exportedAt: Date.parse(j.exportedAt) || null };
 }
 const byPhotoExists = id => S.props.some(p => (p.photos || []).includes(id));
 async function dataUrlToBlob(u) { const r = await fetch(u); return r.blob(); }
@@ -787,12 +791,12 @@ async function importFile(file) {
   let parsed;
   try { parsed = parseBackup(JSON.parse(await file.text())); }
   catch (e) { toast(e instanceof SyntaxError ? 'محتوای فایل JSON معتبر نیست.' : e.message, true); return; }
-  const { props, nbs, errors, warnings, photoData, exportedAt } = parsed;
+  const { props, nbs, savedFilters, errors, warnings, photoData, exportedAt } = parsed;
   const nPh = Object.keys(photoData).length;
   const issues = [...errors, ...warnings].slice(0, 30);
   const mode = await dialog('بازیابی پشتیبان', `
     <p>${esc(file.name)}${exportedAt ? ' · ' + jdate(exportedAt) : ''}</p>
-    <p style="color:var(--ok)">${group(props.length)} ملک معتبر · ${group(nPh)} عکس · ${group(nbs.length)} محله</p>
+    <p style="color:var(--ok)">${group(props.length)} ملک معتبر · ${group(nPh)} عکس · ${group(nbs.length)} محله · ${group(savedFilters.length)} فیلتر/متقاضی</p>
     ${errors.length ? `<p style="color:var(--err)">${group(errors.length)} رکورد نامعتبر (وارد نمی‌شود)</p>` : ''}
     ${warnings.length ? `<p style="color:var(--res)">${group(warnings.length)} هشدار</p>` : ''}
     ${issues.length ? `<pre class="copy" style="max-height:140px">${esc(issues.join('\n'))}</pre>` : ''}
@@ -825,10 +829,16 @@ async function importFile(file) {
       try { await retry(() => S.store.delProp(old.id)); S.props = S.props.filter(x => x.id !== old.id); } catch { failed++; }
     }
     S.nbs = nbs;
-  } else S.nbs = [...new Set([...S.nbs, ...nbs])];
+    S.saved = savedFilters;
+  } else {
+    S.nbs = [...new Set([...S.nbs, ...nbs])];
+    const byName = new Map(S.saved.map(s => [s.name, s]));
+    for (const s of savedFilters) byName.set(s.name, s);
+    S.saved = [...byName.values()];
+  }
   await persistSettings();
   S.filter = F0(); render();
-  toast(`بازیابی انجام شد: ${group(ins)} ملک جدید، ${group(upd)} به‌روز، ${group(photosDone)} عکس${failed ? ` · ${group(failed)} مورد ناموفق` : ''}`, failed > 0);
+  toast(`بازیابی انجام شد: ${group(ins)} ملک جدید، ${group(upd)} به‌روز، ${group(photosDone)} عکس، ${group(savedFilters.length)} متقاضی${failed ? ` · ${group(failed)} مورد ناموفق` : ''}`, failed > 0);
 }
 function upsertQuiet(p) { const i = S.props.findIndex(x => x.id === p.id); if (i >= 0) S.props[i] = p; else S.props.push(p); }
 
