@@ -760,10 +760,10 @@ function shCustDetails(sh) {
       <div class="cust-cell"><small>پیشنهاد</small><b>${matches.length ? fa(matches.length) + ' ملک' : 'ندارد'}</b></div>
     </div>
     ${c.notes ? `<div class="sec">یادداشت</div><div class="card muted" style="white-space:pre-line;line-height:1.9">${esc(c.notes)}</div>` : ''}
-    <div class="sec">${ic('home')}پیشنهاد ملک</div>
+    <div class="sec">${ic('home')}پیشنهاد ملک${matches.length ? `<span class="grow"></span><span class="muted small">${fa(matches.length)} مورد</span>` : ''}</div>
     ${matches.length
-      ? `<div class="cust-sugs">${matches.slice(0, 12).map(custSugLine).join('')}${matches.length > 12 ? `<div class="muted small" style="padding:6px 4px">${fa(matches.length - 12)} مورد دیگر</div>` : ''}</div>`
-      : `<div class="card">${empty('home', 'ملک مناسبی نیست', 'شرایط متقاضی را کمتر کنید یا املاک جدید ثبت کنید.')}</div>`}`,
+      ? `<div class="cust-sugs">${matches.map(custSugLine).join('')}</div>`
+      : `<div class="card">${empty('home', 'ملک مناسبی نیست', 'شرایط متقاضی را کمتر کنید یا املاک جدید ثبت کنید.')}</div>`}`}
     `${tel ? `<a class="btn pri grow" href="tel:${esc(tel)}">${ic('phone')}تماس${c.phone ? ' · ' + phoneHtml(c.phone) : ''}</a>` : ''}<button class="btn" data-act="custEdit" data-id="${esc(c.id)}">${ic('edit')}ویرایش</button>`);
 }
 
@@ -1236,7 +1236,7 @@ document.addEventListener('click', async e => {
     case 'custRes': if (sh?.kind === 'custForm') { sh.draft.statuses = sh.draft.statuses.includes('reserved') ? ['available'] : ['available', 'reserved']; renderSheet(true); } break;
     case 'custShare': {
       const c = byCustId(id || S.custSel); if (!c) { toast('ابتدا یک متقاضی را انتخاب کنید', true); break; }
-      const res = customerMatches(c).slice(0, 15);
+      const res = customerMatches(c);
       const t = `فایل‌های پیشنهادی برای ${customerLabel(c)} (${DEALS[c.deals[0] || 'rent'].cust}):\n` + res.map(p => `\n▫️ کد ${fa(p.code)} · ${TYPES[p.type]?.label || ''}${p.neighborhood ? ' · ' + p.neighborhood : ''}\n   ${p.deal === 'sale' ? 'قیمت ' + (p.price == null ? '—' : compact(p.price)) : p.deal === 'mortgage' ? 'رهن کامل ' + compact(p.deposit) : 'رهن ' + compact(p.deposit) + ' · اجاره ' + compact(p.rent)}${p.area != null ? ' · ' + areaT(p.area) : ''}${p.bedrooms != null ? ' · ' + fa(p.bedrooms) + ' خواب' : ''}`).join('\n');
       copyText(t, 'فهرست برای متقاضی'); break;
     }
