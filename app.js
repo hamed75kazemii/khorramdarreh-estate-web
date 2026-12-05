@@ -146,13 +146,8 @@ const customerBudget = c => {
   if (c?.maxRent) bits.push('اجاره تا ' + compact(c.maxRent));
   return bits.join(' · ') || 'ثبت نشده';
 };
-const customerMeta = c => {
-  const out = [];
-  if (c?.minArea) out.push('از ' + areaT(c.minArea));
-  if (c?.bedrooms?.length) out.push(c.bedrooms.map(bedLabel).join('، '));
-  if (c?.neighborhoods?.length) out.push(c.neighborhoods.join('، '));
-  return out;
-};
+const phoneKey = p => latin(p || '').replace(/\D/g, '');
+const addrKey = a => norm(a || '').replace(/\s+/g, ' ').trim();
 const customerNeeds = c => [
   c?.types?.length ? c.types.map(k => TYPES[k]?.label || '').filter(Boolean).join('، ') : 'همه',
   AMEN.filter(([, k]) => c?.[k]).map(([, , l]) => l).join('، ') || 'ندارد',
@@ -160,7 +155,6 @@ const customerNeeds = c => [
 ];
 /** Match props to an applicant. Ignore free-text query — it is note-like, not a hard filter. */
 const customerMatches = c => applyF([...S.props], { ...c, query: '' });
-const propertyMatches = p => S.customers.filter(c => matches(p, { ...c, query: '' }, []));
 const byCustId = id => S.customers.find(c => c.id === id);
 const legacyCustomer = x => {
   const raw = String(x?.name || '').trim();
@@ -390,13 +384,6 @@ const photoTag = (id, cls = '') => {
   const u = id && S.store ? S.store.url(id) : '';
   return u ? `<img class="${cls}" src="${esc(u)}" alt="" loading="lazy">` : ic('home');
 };
-function propCustSugLine(c) {
-  const deal = c.deals[0] || 'rent';
-  const bits = [customerLabel(c), DEALS[deal]?.cust, customerBudget(c)].filter(Boolean);
-  return `<button type="button" class="cust-sug" data-act="custOpen" data-id="${esc(c.id)}">
-    ${ic('person')}<span class="grow">${esc(bits.join(' · '))}</span>${ic('back')}
-  </button>`;
-}
 function propCard(p, extra = '') {
   const sp = [];
   if (p.area != null) sp.push(areaT(p.area));
@@ -404,11 +391,6 @@ function propCard(p, extra = '') {
   if (p.floor != null) sp.push(floorT(p.floor));
   if (p.hasParking) sp.push('پارکینگ');
   if (p.hasElevator) sp.push('آسانسور');
-  const custs = propertyMatches(p);
-  const top = custs.slice(0, 3);
-  const more = custs.length > 3
-    ? `<button type="button" class="cust-sug-more" data-act="open" data-id="${esc(p.id)}" data-focus="sugs">بیشتر · ${fa(custs.length - 3)} مورد دیگر</button>`
-    : '';
   return `<div class="card pc tap" data-act="open" data-id="${esc(p.id)}">
     <div class="pc-main">
       <div class="ph">${photoTag(p.photos?.[0])}</div>
@@ -417,15 +399,9 @@ function propCard(p, extra = '') {
         <div class="addr">${esc([p.neighborhood, p.address].filter(Boolean).join('، '))}</div>
         <div class="money">${moneyHtml(p)}</div>
         ${sp.length ? `<div class="specs">${sp.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
-        ${custs.length ? `<div class="muted small" style="margin-top:2px">${ic('person')}<span>${fa(custs.length)} متقاضی مناسب</span></div>` : ''}
         ${extra}
       </div>
     </div>
-    ${custs.length ? `<div class="cust-sugs">
-      <div class="cust-sug-h"><span>${ic('person')}پیشنهاد متقاضی</span><span class="muted small">${fa(custs.length)} مورد</span></div>
-      ${top.map(propCustSugLine).join('')}
-      ${more}
-    </div>` : ''}
   </div>`;
 }
 const empty = (icon, title, msg = '', action = '') => `<div class="empty"><div class="ic">${ic(icon)}</div><h3>${esc(title)}</h3>${msg ? `<p>${esc(msg)}</p>` : ''}${action}</div>`;
@@ -559,7 +535,7 @@ function custSugsBlock(matches, limit = 3, custId = '') {
 }
 function customerRow(c) {
   const deal = c.deals[0] || 'rent';
-  const meta = customerMeta(c), needs = customerNeeds(c);
+  const needs = customerNeeds(c);
   const phone = customerPhone(c);
   const tel = c.phone ? latin(c.phone).replace(/[^\d+]/g, '') : '';
   const matches = customerMatches(c);
@@ -567,8 +543,8 @@ function customerRow(c) {
     <div class="row"><div class="grow"><b>${esc(customerLabel(c))}</b></div><span class="st" style="color:var(--gold);border-color:var(--gold-2);background:var(--gold-3)">${ic(DEALS[deal].icon)}${esc(DEALS[deal].cust)}</span></div>
     <div class="cust-grid">
       <div class="cust-cell"><small>بودجه</small><b>${esc(customerBudget(c))}</b></div>
-      <div class="cust-cell"><small>متراژ/خواب</small><b>${esc(meta.slice(0, 2).join(' · ') || 'ثبت نشده')}</b></div>
       <div class="cust-cell"><small>محله</small><b>${esc(c.neighborhoods?.join('، ') || 'همه محله‌ها')}</b></div>
+      <div class="cust-cell"><small>خواب</small><b>${esc(c.bedrooms?.length ? c.bedrooms.map(bedLabel).join('، ') : 'ثبت نشده')}</b></div>
       <div class="cust-cell"><small>نوع ملک</small><b>${esc(needs[0])}</b></div>
       <div class="cust-cell"><small>شرایط</small><b>${esc([needs[1], needs[2]].filter(Boolean).join(' · '))}</b></div>
       <div class="cust-cell"><small>پیشنهاد</small><b>${matches.length ? fa(matches.length) + ' ملک' : 'ندارد'}</b></div>
@@ -766,7 +742,7 @@ function shCustDetails(sh) {
     <div class="cust-grid" style="margin-top:14px">
       <div class="cust-cell"><small>بودجه</small><b>${esc(customerBudget(c))}</b></div>
       <div class="cust-cell"><small>محله</small><b>${esc(c.neighborhoods?.join('، ') || 'همه محله‌ها')}</b></div>
-      <div class="cust-cell"><small>متراژ / خواب</small><b>${esc(customerMeta(c).slice(0, 2).join(' · ') || 'ثبت نشده')}</b></div>
+      <div class="cust-cell"><small>خواب</small><b>${esc(c.bedrooms?.length ? c.bedrooms.map(bedLabel).join('، ') : 'ثبت نشده')}</b></div>
       <div class="cust-cell"><small>نوع ملک</small><b>${esc(customerNeeds(c)[0])}</b></div>
       <div class="cust-cell"><small>شرایط</small><b>${esc([customerNeeds(c)[1], customerNeeds(c)[2]].filter(Boolean).join(' · '))}</b></div>
       <div class="cust-cell"><small>پیشنهاد</small><b>${matches.length ? fa(matches.length) + ' ملک' : 'ندارد'}</b></div>
@@ -783,7 +759,6 @@ function shDetails(sh) {
   const p = byId(sh.arg);
   if (!p) return panel('ملک', empty('search', 'این ملک پیدا نشد', 'ممکن است حذف شده باشد.'));
   const photos = p.photos || [];
-  const custs = propertyMatches(p);
   const info = (icon, l, v) => `<div class="info">${ic(icon)}<span><small>${l}</small><b>${esc(v)}</b></span></div>`;
   return panel(`<span class="code">${esc(fa(p.code))}</span>`, `
     <div class="gal" id="gal">${photos.length ? photos.map((id, i) => `<div data-act="viewer" data-i="${i}">${photoTag(id)}</div>`).join('') : `<div>${ic('home')}</div>`}</div>
@@ -810,10 +785,6 @@ function shDetails(sh) {
       ${p.ownerPhone ? `<button class="x" data-act="copyPhone" data-v="${esc(latin(p.ownerPhone))}" aria-label="کپی شماره">${ic('copy')}</button>` : ''}</div>
       ${p.ownerPhone ? `<div class="row" style="margin-top:12px"><a class="btn pri grow" href="tel:${esc(latin(p.ownerPhone))}">${ic('phone')}تماس با مالک</a><a class="btn" href="sms:${esc(latin(p.ownerPhone))}" aria-label="پیامک">${ic('sms')}</a></div>` : ''}
     </div>
-    <div class="sec" id="prop-sugs">${ic('person')}پیشنهاد متقاضی${custs.length ? `<span class="grow"></span><span class="muted small">${fa(custs.length)} مورد</span>` : ''}</div>
-    ${custs.length
-      ? `<div class="cust-sugs">${custs.map(propCustSugLine).join('')}</div>`
-      : `<div class="card">${empty('person', 'متقاضی مناسبی نیست', 'هنوز متقاضی با این شرایط ثبت نشده است.')}</div>`}
     ${p.description ? `<div class="sec">توضیحات</div><div class="card" style="white-space:pre-line;line-height:1.9">${esc(p.description)}</div>` : ''}
     ${p.notes ? `<div class="sec">یادداشت خصوصی</div><div class="card muted" style="white-space:pre-line;line-height:1.9">${esc(p.notes)}</div>` : ''}
     <p class="muted small" style="text-align:center;margin-top:18px">ثبت: ${jdate(p.createdAt)} · آخرین ویرایش: ${jdate(p.updatedAt)}</p>
@@ -913,14 +884,23 @@ async function addPhotos(files) {
 }
 function validate(D) {
   const e = {};
+  const code = latin(D.code.trim());
+  const addr = addrKey(D.address);
+  const ph = phoneKey(D.ownerPhone);
   if (!D.code.trim()) e.code = 'کد ملک الزامی است';
-  else if (S.props.some(p => p.code === D.code.trim() && p.id !== D.id)) e.code = 'این کد برای ملک دیگری ثبت شده است';
+  else if (S.props.some(p => p.code === code && p.id !== D.id)) e.code = 'این کد از قبل ثبت شده است';
   if (!D.address.trim()) e.address = 'آدرس الزامی است';
+  else {
+    const sameAd = S.props.find(p => p.id !== D.id && addrKey(p.address) === addr && (
+      (ph && phoneKey(p.ownerPhone) === ph) ||
+      (!ph && p.deal === D.deal && (p.deposit || 0) === (D.deposit || 0) && (p.rent || 0) === (D.rent || 0) && (p.area ?? null) === (D.area ?? null))
+    ));
+    if (sameAd) e.address = 'این آگهی از قبل ثبت شده است' + (sameAd.code ? ' (کد ' + fa(sameAd.code) + ')' : '');
+  }
   if (D.deal === 'sale' && !D.price) e.price = 'قیمت فروش را وارد کنید';
   if (D.deal === 'mortgage' && !D.deposit) e.deposit = 'مبلغ رهن کامل را وارد کنید';
   if (D.area != null && D.area <= 0) e.area = 'متراژ نامعتبر است';
   if (D.floor != null && D.totalFloors != null && D.floor > D.totalFloors) e.floor = 'طبقه از تعداد کل طبقات بیشتر است';
-  const ph = latin(D.ownerPhone).replace(/\D/g, '');
   if (ph && ph.length < 7) e.ownerPhone = 'شماره کامل نیست';
   return e;
 }
@@ -1194,17 +1174,7 @@ document.addEventListener('click', async e => {
   switch (act) {
     case 'tab': setTab(a.dataset.t); break;
     case 'new': openSheet('form', null, { draft: newDraft(), added: [] }); break;
-    case 'open': {
-      openSheet('details', id, { focus: a.dataset.focus || '' });
-      if (a.dataset.focus === 'sugs') {
-        requestAnimationFrame(() => {
-          const box = sheetEl.querySelector('.panel-b');
-          const target = sheetEl.querySelector('#prop-sugs');
-          if (box && target) box.scrollTo({ top: Math.max(0, target.offsetTop - 8), behavior: 'smooth' });
-        });
-      }
-      break;
-    }
+    case 'open': openSheet('details', id); break;
     case 'close':
       if (sh?.kind === 'form') await cancelForm();
       else if (sh?.kind === 'custForm' && sh.dirty && !(await confirmBox('خروج بدون ذخیره؟', 'تغییرات متقاضی ذخیره نشده‌اند و از بین می‌روند.', 'خروج', true))) break;
@@ -1265,6 +1235,16 @@ document.addEventListener('click', async e => {
       const name = (D.name || '').trim();
       const phone = latin(D.phone || '').replace(/[^\d+]/g, '');
       if (!name) { toast('نام متقاضی را وارد کنید', true); break; }
+      const ph = phoneKey(phone);
+      const nameN = norm(name);
+      const dup = S.customers.find(x => x.id !== D.id && (
+        (ph && phoneKey(x.phone) === ph) ||
+        (!ph && norm(x.name) === nameN && (x.deals?.[0] || 'rent') === (D.deals?.[0] || 'rent'))
+      ));
+      if (dup) {
+        toast(ph ? 'متقاضی با این شماره از قبل ثبت شده است' : 'متقاضی با این نام از قبل ثبت شده است', true);
+        break;
+      }
       const wasEdit = !!D.id;
       const now = Date.now();
       const c = newCustomer({ ...D, id: D.id || rid('c'), name, phone, updatedAt: now, createdAt: D.createdAt || now });
