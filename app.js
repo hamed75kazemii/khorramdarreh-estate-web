@@ -288,10 +288,21 @@ function localStore() {
     async subscribe(onProps, onSettings, onErr) {
       emitP = onProps; emitS = onSettings;
       try {
-        const keys = await run('photos', 'readonly', s => s.getAllKeys());
-        for (const k of keys) { const b = await run('photos', 'readonly', s => s.get(k)); if (b) urls.set(k, URL.createObjectURL(b)); }
+        // Show the app as soon as props/settings are ready; hydrate photos in the background.
         await reloadProps();
         emitS((await run('kv', 'readonly', s => s.get('settings'))) || {}, { fromCache: false });
+        (async () => {
+          try {
+            const all = await run('photos', 'readonly', s => s.getAllKeys());
+            if (!all?.length) return;
+            const blobs = await run('photos', 'readonly', s => s.getAll());
+            for (let i = 0; i < all.length; i++) {
+              const b = blobs[i];
+              if (b) urls.set(all[i], URL.createObjectURL(b));
+            }
+            if (S.ready) { S._keepScroll = true; render(); if (S.sheet?.kind === 'details') renderSheet(true); }
+          } catch { /* photos stay as placeholders until next open */ }
+        })();
       } catch (e) { onErr({ code: 'unavailable', message: String(e) }); }
     },
     async saveProp(p) { await run('props', 'readwrite', s => s.put(p)); await reloadProps(); },
@@ -522,8 +533,21 @@ function custSugLine(p) {
       : `رهن ${compact(p.deposit)} · اجاره ${compact(p.rent)}`,
   ].filter(Boolean);
   return `<button type="button" class="cust-sug" data-act="open" data-id="${esc(p.id)}">
-    ${ic(DEALS[p.deal]?.icon || 'home')}<span class="grow">${esc(bits.join(' · '))}</span>${ic('back')}
+    ${ic('home')}<span class="grow">${esc(bits.join(' · '))}</span>${ic('back')}
   </button>`;
+}
+function custSugsBlock(matches, limit = 3) {
+  if (!matches.length) {
+    return `<div class="cust-sugs">
+      <div class="cust-sug-h"><span>${ic('home')}پیشنهاد ملک</span></div>
+      <div class="muted small" style="padding:8px 4px">ملک مناسبی با این شرایط نیست.</div>
+    </div>`;
+  }
+  const top = matches.slice(0, limit);
+  return `<div class="cust-sugs">
+    <div class="cust-sug-h"><span>${ic('home')}پیشنهاد ملک</span><span class="muted small">${fa(matches.length)} مورد${matches.length > limit ? ' · ' + fa(matches.length - limit) + ' دیگر' : ''}</span></div>
+    ${top.map(custSugLine).join('')}
+  </div>`;
 }
 function customerRow(c) {
   const deal = c.deals[0] || 'rent';
@@ -531,7 +555,6 @@ function customerRow(c) {
   const phone = customerPhone(c);
   const tel = c.phone ? latin(c.phone).replace(/[^\d+]/g, '') : '';
   const matches = customerMatches(c);
-  const top = matches.slice(0, 3);
   return `<div class="card cust-card ${S.custSel === c.id ? 'cust-card-on' : ''}" style="margin-top:10px">
     <div class="row"><div class="grow"><b>${esc(customerLabel(c))}</b></div><span class="st" style="color:var(--gold);border-color:var(--gold-2);background:var(--gold-3)">${ic(DEALS[deal].icon)}${esc(DEALS[deal].cust)}</span></div>
     <div class="cust-grid">
@@ -540,12 +563,9 @@ function customerRow(c) {
       <div class="cust-cell"><small>محله</small><b>${esc(c.neighborhoods?.join('، ') || 'همه محله‌ها')}</b></div>
       <div class="cust-cell"><small>نوع ملک</small><b>${esc(needs[0])}</b></div>
       <div class="cust-cell"><small>شرایط</small><b>${esc([needs[1], needs[2]].filter(Boolean).join(' · '))}</b></div>
-      <div class="cust-cell"><small>پیشنهاد</small><b>${matches.length ? fa(matches.length) + ' فایل' : 'ندارد'}</b></div>
+      <div class="cust-cell"><small>پیشنهاد</small><b>${matches.length ? fa(matches.length) + ' ملک' : 'ندارد'}</b></div>
     </div>
-    ${matches.length ? `<div class="cust-sugs">
-      <div class="cust-sug-h"><span>پیشنهاد فایل</span>${matches.length > 3 ? `<span class="muted small">${fa(matches.length - 3)} مورد دیگر</span>` : ''}</div>
-      ${top.map(custSugLine).join('')}
-    </div>` : ''}
+    ${custSugsBlock(matches, 3)}
     <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${tel ? `<a class="btn sm" href="tel:${esc(tel)}" data-stop>${ic('phone')}تماس${phone && phone !== '—' ? ' · ' + phoneHtml(c.phone) : ''}</a>` : ''}<button class="btn ghost sm" data-act="custOpen" data-id="${esc(c.id)}">${ic('eye')}باز کردن</button><button class="btn ghost sm" data-act="custEdit" data-id="${esc(c.id)}">${ic('edit')}ویرایش</button><button class="x" data-act="custDel" data-id="${esc(c.id)}" style="color:var(--err)" aria-label="حذف">${ic('del')}</button></div>
   </div>`;
 }
@@ -728,6 +748,7 @@ function shCustDetails(sh) {
   if (!c) return panel('متقاضی', empty('person', 'این متقاضی پیدا نشد', 'ممکن است حذف شده باشد.'));
   const deal = c.deals[0] || 'rent';
   const tel = c.phone ? latin(c.phone).replace(/[^\d+]/g, '') : '';
+  const matches = customerMatches(c);
   return panel(`<span class="code">${esc(customerLabel(c))}</span>`, `
     <div class="row" style="margin-top:6px"><span class="st" style="color:var(--gold);border-color:var(--gold-2);background:var(--gold-3)">${ic(DEALS[deal].icon)}${esc(DEALS[deal].cust)}</span><span class="grow muted small">${c.phone ? phoneHtml(c.phone) : 'شماره ثبت نشده'}</span></div>
     <div class="cust-grid" style="margin-top:14px">
@@ -736,8 +757,13 @@ function shCustDetails(sh) {
       <div class="cust-cell"><small>متراژ / خواب</small><b>${esc(customerMeta(c).slice(0, 2).join(' · ') || 'ثبت نشده')}</b></div>
       <div class="cust-cell"><small>نوع ملک</small><b>${esc(customerNeeds(c)[0])}</b></div>
       <div class="cust-cell"><small>شرایط</small><b>${esc([customerNeeds(c)[1], customerNeeds(c)[2]].filter(Boolean).join(' · '))}</b></div>
+      <div class="cust-cell"><small>پیشنهاد</small><b>${matches.length ? fa(matches.length) + ' ملک' : 'ندارد'}</b></div>
     </div>
-    ${c.notes ? `<div class="sec">یادداشت</div><div class="card muted" style="white-space:pre-line;line-height:1.9">${esc(c.notes)}</div>` : ''}`,
+    ${c.notes ? `<div class="sec">یادداشت</div><div class="card muted" style="white-space:pre-line;line-height:1.9">${esc(c.notes)}</div>` : ''}
+    <div class="sec">${ic('home')}پیشنهاد ملک</div>
+    ${matches.length
+      ? `<div class="cust-sugs">${matches.slice(0, 12).map(custSugLine).join('')}${matches.length > 12 ? `<div class="muted small" style="padding:6px 4px">${fa(matches.length - 12)} مورد دیگر</div>` : ''}</div>`
+      : `<div class="card">${empty('home', 'ملک مناسبی نیست', 'شرایط متقاضی را کمتر کنید یا املاک جدید ثبت کنید.')}</div>`}`,
     `${tel ? `<a class="btn pri grow" href="tel:${esc(tel)}">${ic('phone')}تماس${c.phone ? ' · ' + phoneHtml(c.phone) : ''}</a>` : ''}<button class="btn" data-act="custEdit" data-id="${esc(c.id)}">${ic('edit')}ویرایش</button>`);
 }
 
@@ -1350,11 +1376,6 @@ render();
   const store = localStore();
   S.store = store;
   try { S.lastBackup = +localStorage.getItem('lastBackup') || null; } catch { }
-  // Ask the browser not to evict our data under storage pressure.
-  try {
-    if (navigator.storage?.persist) S.persisted = (await navigator.storage.persisted()) || (await navigator.storage.persist());
-    if (navigator.storage?.estimate) { const e = await navigator.storage.estimate(); if (e.usage != null) S.usage = (e.usage / 1048576).toFixed(1).replace('.', '٫').replace(/\d/g, d => FA[d]) + ' مگابایت'; }
-  } catch { }
   let gotProps = false, gotSettings = false;
   const done = () => {
     if (gotProps && gotSettings && !S.ready) { S.ready = true; render(); }
@@ -1376,7 +1397,17 @@ render();
     },
     err => { banner('خواندن اطلاعات از حافظه گوشی ممکن نشد: ' + esc(err?.message || ''), true); S.ready = true; render(); },
   );
+  // Persistence / usage estimate must not block first paint.
+  (async () => {
+    try {
+      if (navigator.storage?.persist) S.persisted = (await navigator.storage.persisted()) || (await navigator.storage.persist());
+      if (navigator.storage?.estimate) {
+        const e = await navigator.storage.estimate();
+        if (e.usage != null) S.usage = (e.usage / 1048576).toFixed(1).replace('.', '٫').replace(/\d/g, d => FA[d]) + ' مگابایت';
+      }
+      if (S.ready && S.tab === 'settings') render();
+    } catch { }
+  })();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 })();
-
 }

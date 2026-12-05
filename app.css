@@ -67,6 +67,7 @@ main{padding:16px}
 .sec{display:flex;align-items:center;gap:8px;margin:22px 0 10px;font-size:16px;font-weight:700}
 .sec::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--grad)}
 .sec .grow{flex:1}
+.sec svg{width:18px;height:18px;color:var(--gold)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .row{display:flex;gap:10px;align-items:center}
@@ -195,6 +196,8 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .cust-card{padding:12px}.cust-card-on{border-color:var(--gold2);box-shadow:0 0 0 1px var(--gold3) inset}.cust-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.cust-cell{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.cust-cell small{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}.cust-cell b{display:block;font-size:13px;line-height:1.8}
 .cust-sugs{margin-top:12px;display:flex;flex-direction:column;gap:6px}
 .cust-sug-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:var(--gold);padding:0 2px}
+.cust-sug-h span:first-child{display:inline-flex;align-items:center;gap:6px}
+.cust-sug-h svg{width:16px;height:16px}
 .cust-sug{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 12px;color:inherit;font:inherit;cursor:pointer;min-height:44px}
 .cust-sug svg{width:18px;height:18px;flex:none;color:var(--gold)}
 .cust-sug .grow{font-size:13px;line-height:1.7}
