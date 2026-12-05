@@ -155,6 +155,7 @@ const customerNeeds = c => [
 ];
 /** Match props to an applicant. Ignore free-text query — it is note-like, not a hard filter. */
 const customerMatches = c => applyF([...S.props], { ...c, query: '' });
+const propertyMatches = p => S.customers.filter(c => matches(p, { ...c, query: '' }, []));
 const byCustId = id => S.customers.find(c => c.id === id);
 const legacyCustomer = x => {
   const raw = String(x?.name || '').trim();
@@ -384,6 +385,13 @@ const photoTag = (id, cls = '') => {
   const u = id && S.store ? S.store.url(id) : '';
   return u ? `<img class="${cls}" src="${esc(u)}" alt="" loading="lazy">` : ic('home');
 };
+function propCustSugLine(c) {
+  const deal = c.deals[0] || 'rent';
+  const bits = [customerLabel(c), DEALS[deal]?.cust, customerBudget(c)].filter(Boolean);
+  return `<button type="button" class="cust-sug" data-act="custOpen" data-id="${esc(c.id)}">
+    ${ic('person')}<span class="grow">${esc(bits.join(' · '))}</span>${ic('back')}
+  </button>`;
+}
 function propCard(p, extra = '') {
   const sp = [];
   if (p.area != null) sp.push(areaT(p.area));
@@ -391,6 +399,11 @@ function propCard(p, extra = '') {
   if (p.floor != null) sp.push(floorT(p.floor));
   if (p.hasParking) sp.push('پارکینگ');
   if (p.hasElevator) sp.push('آسانسور');
+  const custs = propertyMatches(p);
+  const top = custs.slice(0, 3);
+  const more = custs.length > 3
+    ? `<button type="button" class="cust-sug-more" data-act="open" data-id="${esc(p.id)}" data-focus="sugs">بیشتر · ${fa(custs.length - 3)} مورد دیگر</button>`
+    : '';
   return `<div class="card pc tap" data-act="open" data-id="${esc(p.id)}">
     <div class="pc-main">
       <div class="ph">${photoTag(p.photos?.[0])}</div>
@@ -399,9 +412,15 @@ function propCard(p, extra = '') {
         <div class="addr">${esc([p.neighborhood, p.address].filter(Boolean).join('، '))}</div>
         <div class="money">${moneyHtml(p)}</div>
         ${sp.length ? `<div class="specs">${sp.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+        ${custs.length ? `<div class="muted small" style="margin-top:2px">${ic('person')}<span>${fa(custs.length)} متقاضی مناسب</span></div>` : ''}
         ${extra}
       </div>
     </div>
+    ${custs.length ? `<div class="cust-sugs">
+      <div class="cust-sug-h"><span>${ic('person')}پیشنهاد متقاضی</span><span class="muted small">${fa(custs.length)} مورد</span></div>
+      ${top.map(propCustSugLine).join('')}
+      ${more}
+    </div>` : ''}
   </div>`;
 }
 const empty = (icon, title, msg = '', action = '') => `<div class="empty"><div class="ic">${ic(icon)}</div><h3>${esc(title)}</h3>${msg ? `<p>${esc(msg)}</p>` : ''}${action}</div>`;
@@ -759,6 +778,7 @@ function shDetails(sh) {
   const p = byId(sh.arg);
   if (!p) return panel('ملک', empty('search', 'این ملک پیدا نشد', 'ممکن است حذف شده باشد.'));
   const photos = p.photos || [];
+  const custs = propertyMatches(p);
   const info = (icon, l, v) => `<div class="info">${ic(icon)}<span><small>${l}</small><b>${esc(v)}</b></span></div>`;
   return panel(`<span class="code">${esc(fa(p.code))}</span>`, `
     <div class="gal" id="gal">${photos.length ? photos.map((id, i) => `<div data-act="viewer" data-i="${i}">${photoTag(id)}</div>`).join('') : `<div>${ic('home')}</div>`}</div>
@@ -785,6 +805,10 @@ function shDetails(sh) {
       ${p.ownerPhone ? `<button class="x" data-act="copyPhone" data-v="${esc(latin(p.ownerPhone))}" aria-label="کپی شماره">${ic('copy')}</button>` : ''}</div>
       ${p.ownerPhone ? `<div class="row" style="margin-top:12px"><a class="btn pri grow" href="tel:${esc(latin(p.ownerPhone))}">${ic('phone')}تماس با مالک</a><a class="btn" href="sms:${esc(latin(p.ownerPhone))}" aria-label="پیامک">${ic('sms')}</a></div>` : ''}
     </div>
+    <div class="sec" id="prop-sugs">${ic('person')}پیشنهاد متقاضی${custs.length ? `<span class="grow"></span><span class="muted small">${fa(custs.length)} مورد</span>` : ''}</div>
+    ${custs.length
+      ? `<div class="cust-sugs">${custs.map(propCustSugLine).join('')}</div>`
+      : `<div class="card">${empty('person', 'متقاضی مناسبی نیست', 'هنوز متقاضی با این شرایط ثبت نشده است.')}</div>`}
     ${p.description ? `<div class="sec">توضیحات</div><div class="card" style="white-space:pre-line;line-height:1.9">${esc(p.description)}</div>` : ''}
     ${p.notes ? `<div class="sec">یادداشت خصوصی</div><div class="card muted" style="white-space:pre-line;line-height:1.9">${esc(p.notes)}</div>` : ''}
     <p class="muted small" style="text-align:center;margin-top:18px">ثبت: ${jdate(p.createdAt)} · آخرین ویرایش: ${jdate(p.updatedAt)}</p>
@@ -1175,7 +1199,17 @@ document.addEventListener('click', async e => {
   switch (act) {
     case 'tab': setTab(a.dataset.t); break;
     case 'new': openSheet('form', null, { draft: newDraft(), added: [] }); break;
-    case 'open': openSheet('details', id); break;
+    case 'open': {
+      openSheet('details', id, { focus: a.dataset.focus || '' });
+      if (a.dataset.focus === 'sugs') {
+        requestAnimationFrame(() => {
+          const box = sheetEl.querySelector('.panel-b');
+          const target = sheetEl.querySelector('#prop-sugs');
+          if (box && target) box.scrollTo({ top: Math.max(0, target.offsetTop - 8), behavior: 'smooth' });
+        });
+      }
+      break;
+    }
     case 'close':
       if (sh?.kind === 'form') await cancelForm();
       else if (sh?.kind === 'custForm' && sh.dirty && !(await confirmBox('خروج بدون ذخیره؟', 'تغییرات متقاضی ذخیره نشده‌اند و از بین می‌روند.', 'خروج', true))) break;
