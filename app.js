@@ -158,7 +158,9 @@ const customerNeeds = c => [
   AMEN.filter(([, k]) => c?.[k]).map(([, , l]) => l).join('، ') || 'ندارد',
   c?.statuses?.includes('reserved') ? 'آزاد و رزرو' : 'فقط آزاد',
 ];
-const customerMatches = c => applyF([...S.props], c);
+/** Match props to an applicant. Ignore free-text query — it is note-like, not a hard filter. */
+const customerMatches = c => applyF([...S.props], { ...c, query: '' });
+const propertyMatches = p => S.customers.filter(c => matches(p, { ...c, query: '' }, []));
 const byCustId = id => S.customers.find(c => c.id === id);
 const legacyCustomer = x => {
   const raw = String(x?.name || '').trim();
@@ -377,6 +379,13 @@ const photoTag = (id, cls = '') => {
   const u = id && S.store ? S.store.url(id) : '';
   return u ? `<img class="${cls}" src="${esc(u)}" alt="" loading="lazy">` : ic('home');
 };
+function propCustSugLine(c) {
+  const deal = c.deals[0] || 'rent';
+  const bits = [customerLabel(c), DEALS[deal]?.cust, customerBudget(c)].filter(Boolean);
+  return `<button type="button" class="cust-sug" data-act="custOpen" data-id="${esc(c.id)}">
+    ${ic('person')}<span class="grow">${esc(bits.join(' · '))}</span>${ic('back')}
+  </button>`;
+}
 function propCard(p, extra = '') {
   const sp = [];
   if (p.area != null) sp.push(areaT(p.area));
@@ -384,15 +393,25 @@ function propCard(p, extra = '') {
   if (p.floor != null) sp.push(floorT(p.floor));
   if (p.hasParking) sp.push('پارکینگ');
   if (p.hasElevator) sp.push('آسانسور');
+  const custs = propertyMatches(p);
+  const top = custs.slice(0, 3);
   return `<div class="card pc tap" data-act="open" data-id="${esc(p.id)}">
-    <div class="ph">${photoTag(p.photos?.[0])}</div>
-    <div class="body">
-      <div class="head">${dealTag(p.deal)}<span class="code">${esc(fa(p.code))}</span><span class="muted small">· ${esc(TYPES[p.type]?.label || '')}</span>${stBadge(p.status, p.deal)}</div>
-      <div class="addr">${esc([p.neighborhood, p.address].filter(Boolean).join('، '))}</div>
-      <div class="money">${moneyHtml(p)}</div>
-      ${sp.length ? `<div class="specs">${sp.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
-      ${extra}
-    </div></div>`;
+    <div class="pc-main">
+      <div class="ph">${photoTag(p.photos?.[0])}</div>
+      <div class="body">
+        <div class="head">${dealTag(p.deal)}<span class="code">${esc(fa(p.code))}</span><span class="muted small">· ${esc(TYPES[p.type]?.label || '')}</span>${stBadge(p.status, p.deal)}</div>
+        <div class="addr">${esc([p.neighborhood, p.address].filter(Boolean).join('، '))}</div>
+        <div class="money">${moneyHtml(p)}</div>
+        ${sp.length ? `<div class="specs">${sp.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+        ${custs.length ? `<div class="muted small" style="margin-top:2px">${ic('person')}<span>${fa(custs.length)} متقاضی مناسب</span></div>` : ''}
+        ${extra}
+      </div>
+    </div>
+    ${custs.length ? `<div class="cust-sugs">
+      <div class="cust-sug-h"><span>پیشنهاد متقاضی</span>${custs.length > 3 ? `<span class="muted small">${fa(custs.length - 3)} مورد دیگر</span>` : ''}</div>
+      ${top.map(propCustSugLine).join('')}
+    </div>` : ''}
+  </div>`;
 }
 const empty = (icon, title, msg = '', action = '') => `<div class="empty"><div class="ic">${ic(icon)}</div><h3>${esc(title)}</h3>${msg ? `<p>${esc(msg)}</p>` : ''}${action}</div>`;
 const chipsHtml = (opts, sel, group, labelOf, iconOf) =>
@@ -493,11 +512,26 @@ function custResults(c = S.custSel ? byCustId(S.custSel) : null) {
   if (!res.length) return h + empty('search', 'فایلی با این شرایط نیست', c.deals[0] === 'sale' ? 'سقف بودجه را بالاتر ببرید، یا شرایط را کمتر کنید.' : 'سقف رهن یا اجاره را بالاتر ببرید، یا شرایط را کمتر کنید.');
   return h + `<div class="list">${res.map(p => propCard(p, p.ownerPhone ? `<div class="row small" style="margin-top:4px"><a class="btn sm" href="tel:${esc(latin(p.ownerPhone))}" data-stop>${ic('phone')}${esc(p.ownerName || 'مالک')}</a><span class="phone muted">${esc(phoneT(p.ownerPhone))}</span></div>` : '')).join('')}</div>`;
 }
+function custSugLine(p) {
+  const bits = [
+    `کد ${fa(p.code)}`,
+    TYPES[p.type]?.label,
+    p.neighborhood,
+    p.deal === 'sale' ? (p.price == null ? null : compact(p.price))
+      : p.deal === 'mortgage' ? 'رهن ' + compact(p.deposit)
+      : `رهن ${compact(p.deposit)} · اجاره ${compact(p.rent)}`,
+  ].filter(Boolean);
+  return `<button type="button" class="cust-sug" data-act="open" data-id="${esc(p.id)}">
+    ${ic(DEALS[p.deal]?.icon || 'home')}<span class="grow">${esc(bits.join(' · '))}</span>${ic('back')}
+  </button>`;
+}
 function customerRow(c) {
   const deal = c.deals[0] || 'rent';
   const meta = customerMeta(c), needs = customerNeeds(c);
   const phone = customerPhone(c);
   const tel = c.phone ? latin(c.phone).replace(/[^\d+]/g, '') : '';
+  const matches = customerMatches(c);
+  const top = matches.slice(0, 3);
   return `<div class="card cust-card ${S.custSel === c.id ? 'cust-card-on' : ''}" style="margin-top:10px">
     <div class="row"><div class="grow"><b>${esc(customerLabel(c))}</b></div><span class="st" style="color:var(--gold);border-color:var(--gold-2);background:var(--gold-3)">${ic(DEALS[deal].icon)}${esc(DEALS[deal].cust)}</span></div>
     <div class="cust-grid">
@@ -506,7 +540,12 @@ function customerRow(c) {
       <div class="cust-cell"><small>محله</small><b>${esc(c.neighborhoods?.join('، ') || 'همه محله‌ها')}</b></div>
       <div class="cust-cell"><small>نوع ملک</small><b>${esc(needs[0])}</b></div>
       <div class="cust-cell"><small>شرایط</small><b>${esc([needs[1], needs[2]].filter(Boolean).join(' · '))}</b></div>
+      <div class="cust-cell"><small>پیشنهاد</small><b>${matches.length ? fa(matches.length) + ' فایل' : 'ندارد'}</b></div>
     </div>
+    ${matches.length ? `<div class="cust-sugs">
+      <div class="cust-sug-h"><span>پیشنهاد فایل</span>${matches.length > 3 ? `<span class="muted small">${fa(matches.length - 3)} مورد دیگر</span>` : ''}</div>
+      ${top.map(custSugLine).join('')}
+    </div>` : ''}
     <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${tel ? `<a class="btn sm" href="tel:${esc(tel)}" data-stop>${ic('phone')}تماس${phone && phone !== '—' ? ' · ' + phoneHtml(c.phone) : ''}</a>` : ''}<button class="btn ghost sm" data-act="custOpen" data-id="${esc(c.id)}">${ic('eye')}باز کردن</button><button class="btn ghost sm" data-act="custEdit" data-id="${esc(c.id)}">${ic('edit')}ویرایش</button><button class="x" data-act="custDel" data-id="${esc(c.id)}" style="color:var(--err)" aria-label="حذف">${ic('del')}</button></div>
   </div>`;
 }

@@ -135,11 +135,14 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .qa svg{width:28px;height:28px;color:var(--gold)}
 
 /* property card */
-.pc{display:flex;gap:12px;padding:10px}
+.pc{display:flex;flex-direction:column;gap:10px;padding:10px}
+.pc-main{display:flex;gap:12px}
 .ph{width:104px;height:112px;border-radius:14px;overflow:hidden;flex:none;background:var(--card2);display:grid;place-items:center;color:var(--gold2)}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph svg{width:34px;height:34px}
-.pc .body{flex:1;display:flex;flex-direction:column;gap:4px}
+.pc .body{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.pc .body .muted.small{display:inline-flex;align-items:center;gap:6px}
+.pc .body .muted.small svg{width:14px;height:14px;color:var(--gold)}
 .pc .head{display:flex;align-items:center;gap:6px}
 .code{font-weight:800;color:var(--gold);font-size:13.5px;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .addr{font-size:14px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -190,6 +193,12 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .info small{display:block;color:var(--mute);font-size:12px}
 .info b{font-size:14.5px}
 .cust-card{padding:12px}.cust-card-on{border-color:var(--gold2);box-shadow:0 0 0 1px var(--gold3) inset}.cust-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.cust-cell{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.cust-cell small{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}.cust-cell b{display:block;font-size:13px;line-height:1.8}
+.cust-sugs{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.cust-sug-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:var(--gold);padding:0 2px}
+.cust-sug{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 12px;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.cust-sug svg{width:18px;height:18px;flex:none;color:var(--gold)}
+.cust-sug .grow{font-size:13px;line-height:1.7}
+.cust-sug svg:last-child{color:var(--mute);transform:scaleX(-1)}
 .am{display:flex;flex-wrap:wrap;gap:8px}
 .am span{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:12px;border:1px solid var(--gold2);font-size:14px}
 .am span.no{border-color:var(--line);color:var(--arch);text-decoration:line-through}
