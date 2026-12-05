@@ -1,6 +1,6 @@
 // Offline support: cache the app shell. Data lives in IndexedDB, not here.
 // Bump VERSION whenever you upload changed files so phones pick up the update.
-const VERSION = 'khd-estate-v26';
+const VERSION = 'khd-estate-v27';
 const SHELL = [
   './', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest',
   'fonts/Vazirmatn-Regular.woff2', 'fonts/Vazirmatn-Medium.woff2', 'fonts/Vazirmatn-Bold.woff2', 'fonts/Vazirmatn-Black.woff2',

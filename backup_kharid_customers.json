@@ -1,0 +1,952 @@
+{
+  "format": "khorramdarreh-estate-backup",
+  "formatVersion": 1,
+  "schemaVersion": 1,
+  "app": "فایل‌یاب املاک خرمدره (وب)",
+  "exportedAt": "2026-12-05T18:31:50.211484+00:00",
+  "includesPhotos": false,
+  "neighborhoods": [
+    "امام",
+    "جانبازان شرقی",
+    "خاکسار",
+    "شناط",
+    "شهرک",
+    "طالقانی",
+    "میدان آزادی",
+    "میدان فرهنگ",
+    "میدان معلم",
+    "ولیعصر",
+    "پردیس",
+    "گلها"
+  ],
+  "customers": [
+    {
+      "id": "c1a2477a0ac1yn7orc",
+      "name": "آقای عزیزی",
+      "phone": "09108686798",
+      "notes": "قای عزیزی · ۱۵ملیارد · ویلای",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [],
+      "types": [
+        "house"
+      ],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 15000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac2kcqw0a",
+      "name": "کریمی",
+      "phone": "09127720838",
+      "notes": "کریمی · بوجه 7تومن",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 7000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac28otd6n",
+      "name": "کلانتری",
+      "phone": "09905157013",
+      "notes": "کلانتری · ده میلیارد · هشتاد الی صدمتر · منطقه خوب · ولیعصر و امام و جای شلوغ هم نباشه · طالقانی شمالی، گلها ، اطراف میدان آزادی ، پردیس ، خاکسار ، اطراف میدان معلم",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [
+        "طالقانی",
+        "ولیعصر",
+        "میدان معلم",
+        "امام",
+        "پردیس",
+        "خاکسار",
+        "گلها",
+        "میدان آزادی"
+      ],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 10000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac2g0y10f",
+      "name": "یوسفی",
+      "phone": "09196992496",
+      "notes": "یوسفی بودجه ۵ میلیارد",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 5000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac2xjntqf",
+      "name": "آقای خوئینی",
+      "phone": "09053211801",
+      "notes": "آقای خوئینی · خریدار واحدبه مبلغ ۴ میلیارد درخرمدره · محدوده جانبازان شرقی",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [
+        "جانبازان شرقی"
+      ],
+      "types": [
+        "apartment"
+      ],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 4000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac2nl6w02",
+      "name": "تاریوردی",
+      "phone": "09193461242",
+      "notes": "تاریوردی · بودجه 10 میلیارد · پایین شناط طالقانی",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [
+        "طالقانی",
+        "شناط"
+      ],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 10000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac2wzqz8a",
+      "name": "بختیاری",
+      "phone": "09365684749",
+      "notes": "بختیاری · بوجه 8 تومن",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 8000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac2057cyx",
+      "name": "شفیعی",
+      "phone": "09127414775",
+      "notes": "شفیعی · بودجه 5 میلیارد · منطقه پایین شناط طالقانی میدان فرهنگ · ۲ خواب باشه",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [
+        "طالقانی",
+        "شناط",
+        "میدان فرهنگ"
+      ],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 5000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [
+        2
+      ],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac2luizfg",
+      "name": "کلانتری",
+      "phone": "09905157013",
+      "notes": "کلانتری · بوجه 12 تومن",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 12000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac2a8e204",
+      "name": "آقای مولایی",
+      "phone": "09127447312",
+      "notes": "اقای مولایی · 150 متر به بالا · 3 خواب · ابهر طالقانی یا شهرک خرمدره · 15 نقد بقیه معاوضه",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [
+        "طالقانی",
+        "شهرک"
+      ],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 15000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": 150,
+      "maxArea": null,
+      "bedrooms": [
+        3
+      ],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac2at1ayl",
+      "name": "خلفی",
+      "phone": "09127897307",
+      "notes": "خلفی بودجه 6تومن",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 6000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac2m9or2f",
+      "name": "باقری",
+      "phone": "09900946834",
+      "notes": "باقری بوجه 5تومن · ملک یا زمین",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [],
+      "types": [
+        "other"
+      ],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 5000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac2o6jyj1",
+      "name": "ملکی",
+      "phone": "09196757390",
+      "notes": "ملکی بوجه 8تومن",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 8000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac22tknlb",
+      "name": "مرادی",
+      "phone": "09126412562",
+      "notes": "مرادی 10تومن بودجه",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 10000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac3hebks8",
+      "name": "افشاری",
+      "phone": "09024229810",
+      "notes": "افشاری · بودجه 10تومن",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 10000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac3c1fo3k",
+      "name": "اطاعی",
+      "phone": "09100265670",
+      "notes": "اطاعی · بودجه 20میلیارد",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 20000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac3j3v4qx",
+      "name": "اسماعیلی",
+      "phone": "09109999213",
+      "notes": "اسماعیلی · خرید 5 میلیارد",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 5000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac3sujv71",
+      "name": "جعفری",
+      "phone": "09194937710",
+      "notes": "جعفری · بودجه 8تومن",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 8000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac3g9yi2e",
+      "name": "آقای بختیاری",
+      "phone": "09123424178",
+      "notes": "اقای بختیاری · بودجه 7/500",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 7500000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac3vppujp",
+      "name": "محمد بگی",
+      "phone": "09127415096",
+      "notes": "محمد بگی بوجه 9تومن",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 9000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac3fndkfv",
+      "name": "محمدی",
+      "phone": "09199592417",
+      "notes": "محمدی · خرید از کوچه پیمان پایین‌تر · تا مبلغ ۸ ملیارد · زمین خانه کلنگی ویلای کوچک",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [],
+      "types": [
+        "house",
+        "other"
+      ],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 8000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac3o27wm2",
+      "name": "میرزایی",
+      "phone": "09358269046",
+      "notes": "میرزایی 3 تومن بوجه",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 3000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac3vdrtpc",
+      "name": "ملکی",
+      "phone": "09126414766",
+      "notes": "ملکی ویلایی پایین شناط و طالقانی",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [
+        "طالقانی",
+        "شناط"
+      ],
+      "types": [
+        "house"
+      ],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": null,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac3y92ig8",
+      "name": "قاعدی",
+      "phone": "09191419233",
+      "notes": "قاعدی بودجه 6/500",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 6500000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac3ifl7ci",
+      "name": "آقای کریمی",
+      "phone": "09124238755",
+      "notes": "قای کریمی · 80متر · 2خواب · پردیس · مبلغ پایین",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [
+        "پردیس"
+      ],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": null,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": 80,
+      "maxArea": null,
+      "bedrooms": [
+        2
+      ],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    },
+    {
+      "id": "c1a2477a0ac3hky72p",
+      "name": "حاجی حسنی",
+      "phone": "02435260074",
+      "notes": "حاجی حسنی · بودجه 7میلیاردتومن",
+      "query": "",
+      "deals": [
+        "sale"
+      ],
+      "neighborhoods": [],
+      "types": [],
+      "statuses": [
+        "available"
+      ],
+      "minPrice": null,
+      "maxPrice": 7000000000,
+      "minDeposit": null,
+      "maxDeposit": null,
+      "minRent": null,
+      "maxRent": null,
+      "minArea": null,
+      "maxArea": null,
+      "bedrooms": [],
+      "minFloor": null,
+      "maxFloor": null,
+      "maxBuildingAge": null,
+      "parking": false,
+      "elevator": false,
+      "storage": false,
+      "furnished": false,
+      "sort": "price_asc",
+      "createdAt": 1796495510208,
+      "updatedAt": 1796495510208
+    }
+  ],
+  "properties": []
+}

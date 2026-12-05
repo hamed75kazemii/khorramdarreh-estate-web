@@ -1107,18 +1107,19 @@ async function importFile(file) {
   const { props, nbs, customers, errors, warnings, photoData, exportedAt } = parsed;
   const nPh = Object.keys(photoData).length;
   const issues = [...errors, ...warnings].slice(0, 30);
+  const hasData = props.length > 0 || customers.length > 0 || nbs.length > 0;
   const mode = await dialog('بازیابی پشتیبان', `
     <p>${esc(file.name)}${exportedAt ? ' · ' + jdate(exportedAt) : ''}</p>
     <p style="color:var(--ok)">${group(props.length)} ملک معتبر · ${group(nPh)} عکس · ${group(nbs.length)} محله · ${group(customers.length)} متقاضی</p>
     ${errors.length ? `<p style="color:var(--err)">${group(errors.length)} رکورد نامعتبر (وارد نمی‌شود)</p>` : ''}
     ${warnings.length ? `<p style="color:var(--res)">${group(warnings.length)} هشدار</p>` : ''}
     ${issues.length ? `<pre class="copy" style="max-height:140px">${esc(issues.join('\n'))}</pre>` : ''}
-    <p class="small">• «ادغام»: املاک فعلی می‌مانند؛ ملکی که کدش در پشتیبان هست با نسخه پشتیبان جایگزین می‌شود.<br>• «جایگزینی کامل»: همه املاک فعلی پاک و با پشتیبان جایگزین می‌شوند.</p>`,
-    props.length ? [{ label: 'انصراف', cls: 'ghost', value: null }, { label: 'جایگزینی کامل', cls: 'danger', value: 'replace' }, { label: 'ادغام', cls: 'pri', value: 'merge' }]
+    <p class="small">• «ادغام»: املاک و متقاضیان فعلی می‌مانند؛ مورد تکراری از پشتیبان جایگزین/به‌روز می‌شود.<br>• «جایگزینی کامل»: همه املاک و متقاضیان فعلی پاک و با پشتیبان جایگزین می‌شوند.</p>`,
+    hasData ? [{ label: 'انصراف', cls: 'ghost', value: null }, { label: 'جایگزینی کامل', cls: 'danger', value: 'replace' }, { label: 'ادغام', cls: 'pri', value: 'merge' }]
       : [{ label: 'بستن', cls: 'ghost', value: null }]);
   if (!mode) return;
   if (mode === 'replace') {
-    const ok = await dialog('جایگزینی کامل؟', `<p>همه ${group(S.props.length)} ملک فعلی پاک و با ${group(props.length)} ملک پشتیبان جایگزین می‌شود. اگر از اطلاعات فعلی پشتیبان ندارید، اول پشتیبان بگیرید.</p>`,
+    const ok = await dialog('جایگزینی کامل؟', `<p>همه ${group(S.props.length)} ملک و ${group(S.customers.length)} متقاضی فعلی پاک و با ${group(props.length)} ملک و ${group(customers.length)} متقاضی پشتیبان جایگزین می‌شود. اگر از اطلاعات فعلی پشتیبان ندارید، اول پشتیبان بگیرید.</p>`,
       [{ label: 'انصراف', cls: 'ghost', value: false }, { label: 'اول پشتیبان بگیر', cls: '', onClick: () => exportBackup(true) }, { label: 'جایگزین کن', cls: 'danger', value: true }]);
     if (!ok) return;
   }
