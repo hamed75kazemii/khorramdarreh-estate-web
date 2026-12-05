@@ -589,7 +589,11 @@ const customerMatchQ = (c, q) => {
   const terms = termsOf(q);
   if (!terms.length) return true;
   const hay = customerHay(c);
-  return terms.every(t => hay.includes(t) || latin(c.phone || '').includes(latin(t).replace(/\D/g, '')));
+  return terms.every(t => {
+    if (hay.includes(t)) return true;
+    const digits = latin(t).replace(/\D/g, '');
+    return !!digits && latin(c.phone || '').includes(digits);
+  });
 };
 /** Filter the applicants list by their request criteria (not property matching). */
 function matchesCustList(c, f) {
@@ -688,7 +692,7 @@ function vSettings() {
   return `
   <div class="sec">محله‌های خرمدره</div>
   <div class="lst">
-    ${nbs.length ? nbs.map((n, i) => `<div>${ic('pin')}<span class="grow">${esc(n)} <span class="muted small">(${fa(S.props.filter(p => p.neighborhood === n).length)})</span></span>
+    ${nbs.length ? nbs.map((n, i) => `<div class="tap" data-act="goNb" data-nb="${esc(n)}" title="نمایش املاک این محله">${ic('pin')}<span class="grow">${esc(n)} <span class="muted small">(${fa(S.props.filter(p => p.neighborhood === n).length)})</span></span>
       <button class="x" data-act="nbUp" data-i="${i}" aria-label="بالا" ${i === 0 ? 'disabled' : ''}>${ic('up')}</button>
       <button class="x" data-act="nbDown" data-i="${i}" aria-label="پایین" ${i === nbs.length - 1 ? 'disabled' : ''}>${ic('down')}</button>
       <button class="x" data-act="nbRen" data-i="${i}" aria-label="تغییر نام">${ic('edit')}</button>
@@ -1212,6 +1216,12 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'goList': S.filter = { ...F0(), statuses: a.dataset.st ? [a.dataset.st] : [], deals: a.dataset.deal ? [a.dataset.deal] : [] }; setTab('properties'); break;
+    case 'goNb': {
+      const nb = a.dataset.nb || '';
+      S.filter = { ...F0(), neighborhoods: nb ? [nb] : [] };
+      setTab('properties');
+      break;
+    }
     case 'custQuick': S.custDealTab = a.dataset.deal || ''; setTab('customer'); break;
     case 'custTab': S.custDealTab = a.dataset.v || ''; S._keepScroll = true; render(); break;
     case 'filters': openSheet('filter', null, { draft: structuredClone(S.filter) }); break;
