@@ -406,6 +406,9 @@ function propCard(p, extra = '') {
   if (p.hasElevator) sp.push('آسانسور');
   const custs = propertyMatches(p);
   const top = custs.slice(0, 3);
+  const more = custs.length > 3
+    ? `<button type="button" class="cust-sug-more" data-act="open" data-id="${esc(p.id)}" data-focus="sugs">بیشتر · ${fa(custs.length - 3)} مورد دیگر</button>`
+    : '';
   return `<div class="card pc tap" data-act="open" data-id="${esc(p.id)}">
     <div class="pc-main">
       <div class="ph">${photoTag(p.photos?.[0])}</div>
@@ -419,8 +422,9 @@ function propCard(p, extra = '') {
       </div>
     </div>
     ${custs.length ? `<div class="cust-sugs">
-      <div class="cust-sug-h"><span>پیشنهاد متقاضی</span>${custs.length > 3 ? `<span class="muted small">${fa(custs.length - 3)} مورد دیگر</span>` : ''}</div>
+      <div class="cust-sug-h"><span>${ic('person')}پیشنهاد متقاضی</span><span class="muted small">${fa(custs.length)} مورد</span></div>
       ${top.map(propCustSugLine).join('')}
+      ${more}
     </div>` : ''}
   </div>`;
 }
@@ -536,7 +540,7 @@ function custSugLine(p) {
     ${ic('home')}<span class="grow">${esc(bits.join(' · '))}</span>${ic('back')}
   </button>`;
 }
-function custSugsBlock(matches, limit = 3) {
+function custSugsBlock(matches, limit = 3, custId = '') {
   if (!matches.length) {
     return `<div class="cust-sugs">
       <div class="cust-sug-h"><span>${ic('home')}پیشنهاد ملک</span></div>
@@ -544,9 +548,13 @@ function custSugsBlock(matches, limit = 3) {
     </div>`;
   }
   const top = matches.slice(0, limit);
+  const more = matches.length > limit && custId
+    ? `<button type="button" class="cust-sug-more" data-act="custOpen" data-id="${esc(custId)}" data-focus="sugs">بیشتر · ${fa(matches.length - limit)} مورد دیگر</button>`
+    : '';
   return `<div class="cust-sugs">
-    <div class="cust-sug-h"><span>${ic('home')}پیشنهاد ملک</span><span class="muted small">${fa(matches.length)} مورد${matches.length > limit ? ' · ' + fa(matches.length - limit) + ' دیگر' : ''}</span></div>
+    <div class="cust-sug-h"><span>${ic('home')}پیشنهاد ملک</span><span class="muted small">${fa(matches.length)} مورد</span></div>
     ${top.map(custSugLine).join('')}
+    ${more}
   </div>`;
 }
 function customerRow(c) {
@@ -565,7 +573,7 @@ function customerRow(c) {
       <div class="cust-cell"><small>شرایط</small><b>${esc([needs[1], needs[2]].filter(Boolean).join(' · '))}</b></div>
       <div class="cust-cell"><small>پیشنهاد</small><b>${matches.length ? fa(matches.length) + ' ملک' : 'ندارد'}</b></div>
     </div>
-    ${custSugsBlock(matches, 3)}
+    ${custSugsBlock(matches, 3, c.id)}
     <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${tel ? `<a class="btn sm" href="tel:${esc(tel)}" data-stop>${ic('phone')}تماس${phone && phone !== '—' ? ' · ' + phoneHtml(c.phone) : ''}</a>` : ''}<button class="btn ghost sm" data-act="custOpen" data-id="${esc(c.id)}">${ic('eye')}باز کردن</button><button class="btn ghost sm" data-act="custEdit" data-id="${esc(c.id)}">${ic('edit')}ویرایش</button><button class="x" data-act="custDel" data-id="${esc(c.id)}" style="color:var(--err)" aria-label="حذف">${ic('del')}</button></div>
   </div>`;
 }
@@ -760,10 +768,10 @@ function shCustDetails(sh) {
       <div class="cust-cell"><small>پیشنهاد</small><b>${matches.length ? fa(matches.length) + ' ملک' : 'ندارد'}</b></div>
     </div>
     ${c.notes ? `<div class="sec">یادداشت</div><div class="card muted" style="white-space:pre-line;line-height:1.9">${esc(c.notes)}</div>` : ''}
-    <div class="sec">${ic('home')}پیشنهاد ملک${matches.length ? `<span class="grow"></span><span class="muted small">${fa(matches.length)} مورد</span>` : ''}</div>
+    <div class="sec" id="cust-sugs">${ic('home')}پیشنهاد ملک${matches.length ? `<span class="grow"></span><span class="muted small">${fa(matches.length)} مورد</span>` : ''}</div>
     ${matches.length
       ? `<div class="cust-sugs">${matches.map(custSugLine).join('')}</div>`
-      : `<div class="card">${empty('home', 'ملک مناسبی نیست', 'شرایط متقاضی را کمتر کنید یا املاک جدید ثبت کنید.')}</div>`}`}
+      : `<div class="card">${empty('home', 'ملک مناسبی نیست', 'شرایط متقاضی را کمتر کنید یا املاک جدید ثبت کنید.')}</div>`}`,
     `${tel ? `<a class="btn pri grow" href="tel:${esc(tel)}">${ic('phone')}تماس${c.phone ? ' · ' + phoneHtml(c.phone) : ''}</a>` : ''}<button class="btn" data-act="custEdit" data-id="${esc(c.id)}">${ic('edit')}ویرایش</button>`);
 }
 
@@ -771,6 +779,7 @@ function shDetails(sh) {
   const p = byId(sh.arg);
   if (!p) return panel('ملک', empty('search', 'این ملک پیدا نشد', 'ممکن است حذف شده باشد.'));
   const photos = p.photos || [];
+  const custs = propertyMatches(p);
   const info = (icon, l, v) => `<div class="info">${ic(icon)}<span><small>${l}</small><b>${esc(v)}</b></span></div>`;
   return panel(`<span class="code">${esc(fa(p.code))}</span>`, `
     <div class="gal" id="gal">${photos.length ? photos.map((id, i) => `<div data-act="viewer" data-i="${i}">${photoTag(id)}</div>`).join('') : `<div>${ic('home')}</div>`}</div>
@@ -797,6 +806,10 @@ function shDetails(sh) {
       ${p.ownerPhone ? `<button class="x" data-act="copyPhone" data-v="${esc(latin(p.ownerPhone))}" aria-label="کپی شماره">${ic('copy')}</button>` : ''}</div>
       ${p.ownerPhone ? `<div class="row" style="margin-top:12px"><a class="btn pri grow" href="tel:${esc(latin(p.ownerPhone))}">${ic('phone')}تماس با مالک</a><a class="btn" href="sms:${esc(latin(p.ownerPhone))}" aria-label="پیامک">${ic('sms')}</a></div>` : ''}
     </div>
+    <div class="sec" id="prop-sugs">${ic('person')}پیشنهاد متقاضی${custs.length ? `<span class="grow"></span><span class="muted small">${fa(custs.length)} مورد</span>` : ''}</div>
+    ${custs.length
+      ? `<div class="cust-sugs">${custs.map(propCustSugLine).join('')}</div>`
+      : `<div class="card">${empty('person', 'متقاضی مناسبی نیست', 'هنوز متقاضی با این شرایط ثبت نشده است.')}</div>`}
     ${p.description ? `<div class="sec">توضیحات</div><div class="card" style="white-space:pre-line;line-height:1.9">${esc(p.description)}</div>` : ''}
     ${p.notes ? `<div class="sec">یادداشت خصوصی</div><div class="card muted" style="white-space:pre-line;line-height:1.9">${esc(p.notes)}</div>` : ''}
     <p class="muted small" style="text-align:center;margin-top:18px">ثبت: ${jdate(p.createdAt)} · آخرین ویرایش: ${jdate(p.updatedAt)}</p>
@@ -1177,7 +1190,17 @@ document.addEventListener('click', async e => {
   switch (act) {
     case 'tab': setTab(a.dataset.t); break;
     case 'new': openSheet('form', null, { draft: newDraft(), added: [] }); break;
-    case 'open': openSheet('details', id); break;
+    case 'open': {
+      openSheet('details', id, { focus: a.dataset.focus || '' });
+      if (a.dataset.focus === 'sugs') {
+        requestAnimationFrame(() => {
+          const box = sheetEl.querySelector('.panel-b');
+          const target = sheetEl.querySelector('#prop-sugs');
+          if (box && target) box.scrollTo({ top: Math.max(0, target.offsetTop - 8), behavior: 'smooth' });
+        });
+      }
+      break;
+    }
     case 'close':
       if (sh?.kind === 'form') await cancelForm();
       else if (sh?.kind === 'custForm' && sh.dirty && !(await confirmBox('خروج بدون ذخیره؟', 'تغییرات متقاضی ذخیره نشده‌اند و از بین می‌روند.', 'خروج', true))) break;
@@ -1214,7 +1237,18 @@ document.addEventListener('click', async e => {
     case 'rmCustF': { const d = custDescribe()[i]; if (d) { S.custFilter = { ...S.custFilter, ...d[1] }; S._keepScroll = true; render(); } break; }
     case 'clearCustF': S.custFilter = F0(); render(); break;
     case 'newCust': openSheet('custForm', null, { draft: newCustomer() }); break;
-    case 'custOpen': S.custSel = id; openSheet('custDetails', id); break;
+    case 'custOpen': {
+      S.custSel = id;
+      openSheet('custDetails', id, { focus: a.dataset.focus || '' });
+      if (a.dataset.focus === 'sugs') {
+        requestAnimationFrame(() => {
+          const box = sheetEl.querySelector('.panel-b');
+          const target = sheetEl.querySelector('#cust-sugs');
+          if (box && target) box.scrollTo({ top: Math.max(0, target.offsetTop - 8), behavior: 'smooth' });
+        });
+      }
+      break;
+    }
     case 'custSave': {
       const D = sh?.draft;
       if (!D) break;
