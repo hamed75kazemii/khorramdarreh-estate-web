@@ -199,9 +199,11 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .cust-sug-h span:first-child{display:inline-flex;align-items:center;gap:6px}
 .cust-sug-h svg{width:16px;height:16px}
 .cust-sug{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 12px;color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.cust-sug.soft{border-style:dashed;opacity:.95}
 .cust-sug svg{width:18px;height:18px;flex:none;color:var(--gold)}
 .cust-sug .grow{font-size:13px;line-height:1.7}
 .cust-sug svg:last-child{color:var(--mute);transform:scaleX(-1)}
+.sug-fit{display:inline-block;margin-inline-start:8px;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:700;color:var(--res);background:color-mix(in srgb,var(--res) 16%,transparent);border:1px solid color-mix(in srgb,var(--res) 35%,transparent);vertical-align:middle;white-space:nowrap}
 .cust-sug-more{margin-top:2px;width:100%;border:1px dashed var(--line);background:transparent;border-radius:12px;padding:10px 12px;color:var(--gold);font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:44px}
 .am{display:flex;flex-wrap:wrap;gap:8px}
 .am span{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:12px;border:1px solid var(--gold2);font-size:14px}
