@@ -88,6 +88,7 @@ const I = {
   save: 'M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4Zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm3-10H5V5h10v4Z',
   upload: 'M9 16h6v-6h4l-7-7-7 7h4v6Zm-4 2h14v2H5v-2Z',
   bookmark: 'M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2Z',
+  bookmarkOut: 'M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15-5-2.18L7 18V5h10v13z',
   pin: 'M12 2a7 7 0 0 0-7 7c0 5.3 7 13 7 13s7-7.7 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z',
   money: 'M11.8 10.9c-2.3-.6-3-1.2-3-2.1 0-1.1 1-1.9 2.7-1.9 1.8 0 2.4.8 2.5 2.1h2.2a4 4 0 0 0-3.2-3.8V3h-3v2.2C8 5.5 6.5 6.7 6.5 8.8c0 2.4 2 3.6 4.9 4.3 2.6.6 3.1 1.5 3.1 2.5 0 .7-.5 1.9-2.7 1.9-2.1 0-2.9-.9-3-2.1H6.6c.1 2.2 1.8 3.5 3.7 3.9V21h3v-2.1c1.9-.4 3.5-1.5 3.5-3.6 0-2.8-2.4-3.8-5-4.4Z',
   shield: 'M12 1 3 5v6c0 5.6 3.8 10.7 9 12 5.2-1.3 9-6.4 9-12V5l-9-4Z',
@@ -360,7 +361,21 @@ const bmCount = () => (S.bookmarks.props?.length || 0) + (S.bookmarks.customers?
 const isBookmarked = (kind, id) => (kind === 'cust' ? S.bookmarks.customers : S.bookmarks.props).includes(id);
 function bmBtn(kind, id) {
   const on = isBookmarked(kind, id);
-  return `<button type="button" class="x bm ${on ? 'on' : ''}" data-act="toggleBm" data-kind="${kind}" data-id="${esc(id)}" aria-label="${on ? 'برداشتن نشان' : 'نشان‌گذاری'}">${ic('bookmark')}</button>`;
+  return `<button type="button" class="x bm ${on ? 'on' : ''}" data-act="toggleBm" data-kind="${kind}" data-id="${esc(id)}" aria-label="${on ? 'برداشتن نشان' : 'نشان‌گذاری'}">${ic(on ? 'bookmark' : 'bookmarkOut')}</button>`;
+}
+function bmPropCard(p) {
+  return `<button type="button" class="card tap" style="width:100%;text-align:start;margin-top:10px" data-act="open" data-id="${esc(p.id)}">
+    <div class="row">${dealTag(p.deal)}<span class="code grow">${esc(fa(p.code))}</span><span class="muted small">${esc(TYPES[p.type]?.label || '')}</span></div>
+    <div style="margin-top:6px;line-height:1.7">${esc([p.neighborhood, p.address].filter(Boolean).join('، '))}</div>
+    <div class="muted small" style="margin-top:4px">${moneyHtml(p)}</div>
+  </button>`;
+}
+function bmCustCard(c) {
+  const deal = c.deals[0] || 'rent';
+  return `<button type="button" class="card tap" style="width:100%;text-align:start;margin-top:10px" data-act="custOpen" data-id="${esc(c.id)}">
+    <div class="row"><b class="grow">${esc(customerLabel(c))}</b><span class="st" style="color:var(--gold);border-color:var(--gold-2);background:var(--gold-3)">${ic(DEALS[deal].icon)}${esc(DEALS[deal].cust)}</span></div>
+    <div class="muted small" style="margin-top:6px">${esc(customerBudget(c))}${c.phone ? ' · ' + esc(customerPhone(c)) : ''}</div>
+  </button>`;
 }
 async function toggleBookmark(kind, id) {
   const key = kind === 'cust' ? 'customers' : 'props';
@@ -829,18 +844,12 @@ function shBookmarks() {
   return panel('نشان‌شده‌ها', `
     <div class="sec"><span class="grow">${ic('home')}املاک</span><span class="muted small">${fa(props.length)}</span></div>
     ${props.length
-      ? `<div class="list">${props.map(p => propCard(p)).join('')}</div>`
-      : `<div class="card">${empty('bookmark', 'ملک نشان‌شده‌ای نیست', 'از بالای جزئیات ملک، نشان را بزنید.')}</div>`}
+      ? props.map(bmPropCard).join('')
+      : `<div class="card">${empty('bookmarkOut', 'ملک نشان‌شده‌ای نیست', 'از بالای جزئیات ملک، نشان را بزنید.')}</div>`}
     <div class="sec"><span class="grow">${ic('person')}متقاضی‌ها</span><span class="muted small">${fa(custs.length)}</span></div>
     ${custs.length
-      ? custs.map(c => {
-          const deal = c.deals[0] || 'rent';
-          return `<button type="button" class="card tap" style="width:100%;text-align:start;margin-top:10px" data-act="custOpen" data-id="${esc(c.id)}">
-            <div class="row"><b class="grow">${esc(customerLabel(c))}</b><span class="st" style="color:var(--gold);border-color:var(--gold-2);background:var(--gold-3)">${ic(DEALS[deal].icon)}${esc(DEALS[deal].cust)}</span></div>
-            <div class="muted small" style="margin-top:6px">${esc(customerBudget(c))}${c.phone ? ' · ' + esc(customerPhone(c)) : ''}</div>
-          </button>`;
-        }).join('')
-      : `<div class="card">${empty('bookmark', 'متقاضی نشان‌شده‌ای نیست', 'از بالای جزئیات متقاضی، نشان را بزنید.')}</div>`}`);
+      ? custs.map(bmCustCard).join('')
+      : `<div class="card">${empty('bookmarkOut', 'متقاضی نشان‌شده‌ای نیست', 'از بالای جزئیات متقاضی، نشان را بزنید.')}</div>`}`);
 }
 
 function shCustDetails(sh) {
