@@ -179,6 +179,9 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .panel-f .btn{flex:1}
 .x{width:44px;height:44px;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;border-radius:12px}
 .x svg{width:24px;height:24px}
+.bm{color:var(--mute)}
+.bm.on{color:var(--gold)}
+.bm.on svg{filter:drop-shadow(0 0 1px rgba(216,180,91,.35))}
 
 /* details */
 .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:20px;height:min(62vw,340px);background:var(--card2);scrollbar-width:none}

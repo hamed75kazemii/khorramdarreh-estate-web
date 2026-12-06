@@ -344,12 +344,44 @@ function localStore() {
 }
 
 /* ================= State ================= */
-const S = { props: [], nbs: [], customers: [], tab: 'dashboard', filter: F0(), custFilter: F0(), cust: newCustomer(), custSel: null, custDealTab: '', custQuery: '', store: null, ready: false, sheet: null, persisted: false, usage: '', lastBackup: null };
+const S = { props: [], nbs: [], customers: [], bookmarks: { props: [], customers: [] }, tab: 'dashboard', filter: F0(), custFilter: F0(), cust: newCustomer(), custSel: null, custDealTab: '', custQuery: '', store: null, ready: false, sheet: null, persisted: false, usage: '', lastBackup: null };
 const $ = s => document.querySelector(s);
 const view = $('#view'), sheetEl = $('#sheet'), dlgEl = $('#dialog');
 const byId = id => S.props.find(p => p.id === id);
+const normBookmarks = b => ({
+  props: Array.isArray(b?.props) ? [...new Set(b.props.filter(Boolean).map(String))] : [],
+  customers: Array.isArray(b?.customers) ? [...new Set(b.customers.filter(Boolean).map(String))] : [],
+});
+const pruneBookmarks = (b = S.bookmarks) => ({
+  props: (b.props || []).filter(id => byId(id)),
+  customers: (b.customers || []).filter(id => byCustId(id)),
+});
+const bmCount = () => (S.bookmarks.props?.length || 0) + (S.bookmarks.customers?.length || 0);
+const isBookmarked = (kind, id) => (kind === 'cust' ? S.bookmarks.customers : S.bookmarks.props).includes(id);
+function bmBtn(kind, id) {
+  const on = isBookmarked(kind, id);
+  return `<button type="button" class="x bm ${on ? 'on' : ''}" data-act="toggleBm" data-kind="${kind}" data-id="${esc(id)}" aria-label="${on ? 'برداشتن نشان' : 'نشان‌گذاری'}">${ic('bookmark')}</button>`;
+}
+async function toggleBookmark(kind, id) {
+  const key = kind === 'cust' ? 'customers' : 'props';
+  const on = !S.bookmarks[key].includes(id);
+  S.bookmarks = {
+    ...S.bookmarks,
+    [key]: on ? [...S.bookmarks[key], id] : S.bookmarks[key].filter(x => x !== id),
+  };
+  await persistSettings();
+  toast(on ? 'نشان‌گذاری شد' : 'از نشان‌ها برداشته شد');
+  if (S.sheet) renderSheet(true);
+  else { S._keepScroll = true; render(); }
+}
 
-function settingsDoc() { return { neighborhoods: S.nbs, customers: S.customers.map(c => structuredClone(c)) }; }
+function settingsDoc() {
+  return {
+    neighborhoods: S.nbs,
+    customers: S.customers.map(c => structuredClone(c)),
+    bookmarks: pruneBookmarks(S.bookmarks),
+  };
+}
 async function persistSettings() { try { await S.store.saveSettings(settingsDoc()); } catch (e) { toast(errText(e), true); } }
 function allNbs() {
   const extra = [...new Set(S.props.map(p => p.neighborhood).filter(n => n && !S.nbs.includes(n)))].sort();
@@ -520,6 +552,7 @@ function vDash() {
     <div class="card qa tap" data-act="tab" data-t="properties">${ic('search')}جستجوی املاک</div>
     <div class="card qa tap" data-act="tab" data-t="customer">${ic('person')}متقاضی‌ها</div>
   </div>
+  <div class="card qa tap" data-act="bookmarks" style="margin-top:10px;flex-direction:row;justify-content:center;gap:10px">${ic('bookmark')}<span>نشان‌شده‌ها${bmCount() ? ` · ${fa(bmCount())}` : ''}</span></div>
   <div class="sec"><span class="grow">آخرین املاک ثبت‌شده</span>${S.props.length ? '<button class="btn ghost sm" data-act="goList" data-st="">همه</button>' : ''}</div>
   ${recent.length ? `<div class="list">${recent.map(p => propCard(p)).join('')}</div>`
     : `<div class="card">${empty('home', 'هنوز ملکی ثبت نشده است', 'از بخش املاک اولین فایل را ثبت کنید.', '<button class="btn" data-act="tab" data-t="properties" style="margin-top:14px">' + ic('search') + 'رفتن به املاک</button>')}</div>`}`;
@@ -719,6 +752,12 @@ function vSettings() {
     ذخیره‌سازی دائمی: <b class="${S.persisted ? 'gold' : ''}">${S.persisted ? 'فعال است' : 'تأیید نشده'}</b>${S.usage ? ` · حجم استفاده‌شده: ${esc(S.usage)}` : ''}<br>
     اگر داده‌های مرورگر یا خود مرورگر پاک شود، اطلاعات هم پاک می‌شود؛ پس مرتب پشتیبان بگیرید.</span></div>`;
   return `
+  <div class="sec">نشان‌شده‌ها</div>
+  <div class="card">
+    <button type="button" class="btn block" data-act="bookmarks">${ic('bookmark')}مشاهده نشان‌شده‌ها${bmCount() ? ` · ${fa(bmCount())}` : ''}</button>
+    <p class="muted small" style="margin:10px 0 0;line-height:1.8">از بالای صفحه جزئیات ملک یا متقاضی، موارد مهم را نشان کنید تا سریع پیدا شوند.</p>
+  </div>
+
   <div class="sec">محله‌های خرمدره</div>
   <div class="lst">
     ${nbs.length ? nbs.map((n, i) => `<div class="tap" data-act="goNb" data-nb="${esc(n)}" title="نمایش املاک این محله">${ic('pin')}<span class="grow">${esc(n)} <span class="muted small">(${fa(S.props.filter(p => p.neighborhood === n).length)})</span></span>
@@ -755,7 +794,7 @@ function closeSheet() { S.sheet = null; sheetEl.hidden = true; sheetEl.innerHTML
 function renderSheet(keepScroll = false) {
   const sh = S.sheet; if (!sh) return;
   const prev = sheetEl.querySelector('.panel-b')?.scrollTop || 0;
-  sheetEl.innerHTML = ({ details: shDetails, form: shForm, filter: shFilter, custFilter: shCustFilter, custDetails: shCustDetails, custForm: shCustForm })[sh.kind](sh);
+  sheetEl.innerHTML = ({ details: shDetails, form: shForm, filter: shFilter, custFilter: shCustFilter, custDetails: shCustDetails, custForm: shCustForm, bookmarks: shBookmarks })[sh.kind](sh);
   sheetEl.hidden = false;
   if (keepScroll) { const b = sheetEl.querySelector('.panel-b'); if (b) b.scrollTop = prev; }
 }
@@ -784,6 +823,26 @@ function shCustForm(sh) {
   return panel(D.id ? 'ویرایش متقاضی' : 'ثبت متقاضی جدید', body,
     `<button class="btn pri" data-act="custSave">${ic('save')}${D.id ? 'ذخیره تغییرات' : 'ثبت متقاضی'}</button>`);
 }
+function shBookmarks() {
+  const props = S.bookmarks.props.map(byId).filter(Boolean);
+  const custs = S.bookmarks.customers.map(byCustId).filter(Boolean);
+  return panel('نشان‌شده‌ها', `
+    <div class="sec"><span class="grow">${ic('home')}املاک</span><span class="muted small">${fa(props.length)}</span></div>
+    ${props.length
+      ? `<div class="list">${props.map(p => propCard(p)).join('')}</div>`
+      : `<div class="card">${empty('bookmark', 'ملک نشان‌شده‌ای نیست', 'از بالای جزئیات ملک، نشان را بزنید.')}</div>`}
+    <div class="sec"><span class="grow">${ic('person')}متقاضی‌ها</span><span class="muted small">${fa(custs.length)}</span></div>
+    ${custs.length
+      ? custs.map(c => {
+          const deal = c.deals[0] || 'rent';
+          return `<button type="button" class="card tap" style="width:100%;text-align:start;margin-top:10px" data-act="custOpen" data-id="${esc(c.id)}">
+            <div class="row"><b class="grow">${esc(customerLabel(c))}</b><span class="st" style="color:var(--gold);border-color:var(--gold-2);background:var(--gold-3)">${ic(DEALS[deal].icon)}${esc(DEALS[deal].cust)}</span></div>
+            <div class="muted small" style="margin-top:6px">${esc(customerBudget(c))}${c.phone ? ' · ' + esc(customerPhone(c)) : ''}</div>
+          </button>`;
+        }).join('')
+      : `<div class="card">${empty('bookmark', 'متقاضی نشان‌شده‌ای نیست', 'از بالای جزئیات متقاضی، نشان را بزنید.')}</div>`}`);
+}
+
 function shCustDetails(sh) {
   const c = byCustId(sh.arg);
   if (!c) return panel('متقاضی', empty('person', 'این متقاضی پیدا نشد', 'ممکن است حذف شده باشد.'));
@@ -805,7 +864,8 @@ function shCustDetails(sh) {
     ${items.length
       ? `<div class="cust-sugs">${items.map(({ p, fit }) => custSugLine(p, fit)).join('')}</div>`
       : `<div class="card">${empty('home', 'ملک مناسبی نیست', 'شرایط متقاضی را کمتر کنید یا املاک جدید ثبت کنید.')}</div>`}`,
-    `${tel ? `<a class="btn pri grow" href="tel:${esc(tel)}">${ic('phone')}تماس${c.phone ? ' · ' + phoneHtml(c.phone) : ''}</a>` : ''}<button class="btn" data-act="custEdit" data-id="${esc(c.id)}">${ic('edit')}ویرایش</button>`);
+    `${tel ? `<a class="btn pri grow" href="tel:${esc(tel)}">${ic('phone')}تماس${c.phone ? ' · ' + phoneHtml(c.phone) : ''}</a>` : ''}<button class="btn" data-act="custEdit" data-id="${esc(c.id)}">${ic('edit')}ویرایش</button>`,
+    bmBtn('cust', c.id));
 }
 
 function shDetails(sh) {
@@ -848,7 +908,8 @@ function shDetails(sh) {
     <p class="muted small" style="text-align:center;margin-top:18px">ثبت: ${jdate(p.createdAt)} · آخرین ویرایش: ${jdate(p.updatedAt)}</p>
     <button class="btn ghost block" data-act="shareProp" data-id="${esc(p.id)}">${ic('share')}متن مشخصات برای متقاضی (بدون اطلاعات مالک)</button>
     <button class="btn danger block" data-act="delProp" data-id="${esc(p.id)}" style="margin-top:10px">${ic('del')}حذف ملک</button>`,
-    `<button class="btn" data-act="status" data-id="${esc(p.id)}">${ic('swap')}تغییر وضعیت</button><button class="btn pri" data-act="edit" data-id="${esc(p.id)}">${ic('edit')}ویرایش</button>`);
+    `<button class="btn" data-act="status" data-id="${esc(p.id)}">${ic('swap')}تغییر وضعیت</button><button class="btn pri" data-act="edit" data-id="${esc(p.id)}">${ic('edit')}ویرایش</button>`,
+    bmBtn('prop', p.id));
 }
 
 /* ----- Add / edit form ----- */
@@ -1064,6 +1125,7 @@ async function buildBackup(withPhotos) {
     format: FORMAT, formatVersion: 1, schemaVersion: 1, app: 'فایل‌یاب املاک خرمدره (وب)',
     exportedAt: new Date().toISOString(), includesPhotos: !!withPhotos, neighborhoods: S.nbs,
     customers: S.customers.map(c => structuredClone(c)),
+    bookmarks: pruneBookmarks(S.bookmarks),
     properties: S.props.map(p => ({
       code: p.code, address: p.address, neighborhood: p.neighborhood, area: p.area ?? null, bedrooms: p.bedrooms ?? null,
       floor: p.floor ?? null, totalFloors: p.totalFloors ?? null, buildingAge: p.buildingAge ?? null, deal: p.deal, price: p.price ?? null, deposit: p.deposit, rent: p.rent,
@@ -1153,7 +1215,11 @@ function parseBackup(j) {
   const legacySaved = (Array.isArray(j.savedFilters) ? j.savedFilters : [])
     .filter(x => x && typeof x === 'object' && typeof x.name === 'string' && x.name.trim())
     .map(legacyCustomer);
-  return { props, nbs, customers: customers.length ? customers : legacySaved, errors, warnings, photoData, exportedAt: Date.parse(j.exportedAt) || null };
+  return {
+    props, nbs, customers: customers.length ? customers : legacySaved, errors, warnings, photoData,
+    bookmarks: normBookmarks(j.bookmarks),
+    exportedAt: Date.parse(j.exportedAt) || null,
+  };
 }
 const byPhotoExists = id => S.props.some(p => (p.photos || []).includes(id));
 async function dataUrlToBlob(u) { const r = await fetch(u); return r.blob(); }
@@ -1162,7 +1228,7 @@ async function importFile(file) {
   let parsed;
   try { parsed = parseBackup(JSON.parse(await file.text())); }
   catch (e) { toast(e instanceof SyntaxError ? 'محتوای فایل JSON معتبر نیست.' : e.message, true); return; }
-  const { props, nbs, customers, errors, warnings, photoData, exportedAt } = parsed;
+  const { props, nbs, customers, errors, warnings, photoData, bookmarks, exportedAt } = parsed;
   const nPh = Object.keys(photoData).length;
   const issues = [...errors, ...warnings].slice(0, 30);
   const hasData = props.length > 0 || customers.length > 0 || nbs.length > 0;
@@ -1202,14 +1268,20 @@ async function importFile(file) {
     }
     S.nbs = nbs;
     S.customers = customers;
+    S.bookmarks = normBookmarks(bookmarks);
     S.custSel = customers[0]?.id || null;
   } else {
     S.nbs = [...new Set([...S.nbs, ...nbs])];
     const byKey = new Map(S.customers.map(c => [`${c.name}|${c.phone}`, c]));
     for (const c of customers) byKey.set(`${c.name}|${c.phone}`, c);
     S.customers = [...byKey.values()];
+    S.bookmarks = {
+      props: [...new Set([...S.bookmarks.props, ...(bookmarks.props || [])])],
+      customers: [...new Set([...S.bookmarks.customers, ...(bookmarks.customers || [])])],
+    };
     S.custSel = S.custSel && byCustId(S.custSel) ? S.custSel : (S.customers[0]?.id || null);
   }
+  S.bookmarks = pruneBookmarks(S.bookmarks);
   await persistSettings();
   S.filter = F0(); render();
   toast(`بازیابی انجام شد: ${group(ins)} ملک جدید، ${group(upd)} به‌روز، ${group(photosDone)} عکس، ${group(customers.length)} متقاضی${failed ? ` · ${group(failed)} مورد ناموفق` : ''}`, failed > 0);
@@ -1232,6 +1304,8 @@ document.addEventListener('click', async e => {
   const sh = S.sheet;
   switch (act) {
     case 'tab': setTab(a.dataset.t); break;
+    case 'bookmarks': openSheet('bookmarks'); break;
+    case 'toggleBm': await toggleBookmark(a.dataset.kind, id); break;
     case 'new': openSheet('form', null, { draft: newDraft(), added: [] }); break;
     case 'open': {
       openSheet('details', id, { focus: a.dataset.focus || '' });
@@ -1325,7 +1399,14 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'custEdit': { const c = byCustId(id); if (!c) break; openSheet('custForm', id, { draft: newCustomer(c) }); break; }
-    case 'custDel': { const c = byCustId(id); if (!c) break; if (!(await confirmBox('حذف متقاضی', `متقاضی «${customerLabel(c)}» حذف شود؟`, 'حذف', true))) break; S.customers = S.customers.filter(x => x.id !== c.id); if (S.custSel === c.id) S.custSel = S.customers[0]?.id || null; await persistSettings(); closeSheet(); render(); break; }
+    case 'custDel': {
+      const c = byCustId(id); if (!c) break;
+      if (!(await confirmBox('حذف متقاضی', `متقاضی «${customerLabel(c)}» حذف شود؟`, 'حذف', true))) break;
+      S.customers = S.customers.filter(x => x.id !== c.id);
+      S.bookmarks = { ...S.bookmarks, customers: S.bookmarks.customers.filter(x => x !== c.id) };
+      if (S.custSel === c.id) S.custSel = S.customers[0]?.id || null;
+      await persistSettings(); closeSheet(); render(); break;
+    }
     case 'custRes': if (sh?.kind === 'custForm') { sh.draft.statuses = sh.draft.statuses.includes('reserved') ? ['available'] : ['available', 'reserved']; renderSheet(true); } break;
     case 'custShare': {
       const c = byCustId(id || S.custSel); if (!c) { toast('ابتدا یک متقاضی را انتخاب کنید', true); break; }
@@ -1355,7 +1436,10 @@ document.addEventListener('click', async e => {
       if (!(await confirmBox('حذف ملک ' + fa(p.code), 'این ملک و همه عکس‌هایش برای همیشه حذف می‌شوند و قابل بازگشت نیستند.\nاگر فقط از دسترس خارج شده، بهتر است آن را «بایگانی» کنید.', 'حذف دائمی', true))) break;
       try {
         await retry(() => S.store.delProp(p.id)); (p.photos || []).forEach(x => S.store.delPhoto(x));
-        S.props = S.props.filter(x => x.id !== p.id); closeSheet(); render(); toast('ملک حذف شد');
+        S.props = S.props.filter(x => x.id !== p.id);
+        S.bookmarks = { ...S.bookmarks, props: S.bookmarks.props.filter(x => x !== p.id) };
+        await persistSettings();
+        closeSheet(); render(); toast('ملک حذف شد');
       } catch (er) { toast(errText(er), true); }
       break;
     }
@@ -1483,9 +1567,11 @@ render();
     st => {
       S.nbs = Array.isArray(st.neighborhoods) ? [...st.neighborhoods] : [];
       S.customers = Array.isArray(st.customers) ? st.customers.map(x => newCustomer(x)) : Array.isArray(st.savedFilters) ? st.savedFilters.map(legacyCustomer) : [];
+      S.bookmarks = pruneBookmarks(normBookmarks(st.bookmarks));
       S.custSel = S.custSel && byCustId(S.custSel) ? S.custSel : (S.customers[0]?.id || null);
       gotSettings = true;
       if (S.ready && !S.sheet) { S._keepScroll = true; render(); }
+      else if (S.ready && S.sheet?.kind === 'bookmarks') renderSheet(true);
       done();
     },
     err => { banner('خواندن اطلاعات از حافظه گوشی ممکن نشد: ' + esc(err?.message || ''), true); S.ready = true; render(); },
