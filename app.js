@@ -67,7 +67,7 @@ const I = {
   shop: 'M20 4H4v2h16V4Zm1 10v-2l-1-5H4l-1 5v2h1v6h10v-6h4v6h2v-6h1Zm-9 4H6v-4h6v4Z',
   office: 'M10 4h4v2h6v14H4V6h6V4Zm0 2v0h4V6h-4Zm-4 4v8h12v-8H6Z',
   other: 'M12 3 2 11h3v9h14v-9h3L12 3Zm0 9a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z',
-  search: 'M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5Zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Z',
+  search: 'M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
   eye: 'M12 5C7 5 2.7 8.1 1 12c1.7 3.9 6 7 11 7s9.3-3.1 11-7c-1.7-3.9-6-7-11-7Zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9Zm0-2.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
   tune: 'M3 17v2h6v-2H3ZM3 5v2h10V5H3Zm10 16v-2h8v-2h-8v-2h-2v6h2ZM7 9v2H3v2h4v2h2V9H7Zm14 4v-2H11v2h10Zm-6-4h2V7h4V5h-4V3h-2v6Z',
   x: 'M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4Z',
@@ -83,6 +83,7 @@ const I = {
   plus: 'M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z',
   person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.4 0-8 2-8 4.5V21h16v-2.5c0-2.5-3.6-4.5-8-4.5Z',
   swap: 'M6.99 11 3 15l3.99 4v-3H14v-2H6.99v-3ZM21 9l-3.99-4v3H10v2h7.01v3L21 9Z',
+  sort: 'M3 18h6v-2H3v2zm0-5h12v-2H3v2zm0-7v2h18V6H3z',
   up: 'M7.4 15.4 12 10.8l4.6 4.6L18 14l-6-6-6 6 1.4 1.4Z',
   down: 'M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6 1.4-1.4Z',
   save: 'M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4Zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm3-10H5V5h10v4Z',
@@ -93,7 +94,8 @@ const I = {
   money: 'M11.8 10.9c-2.3-.6-3-1.2-3-2.1 0-1.1 1-1.9 2.7-1.9 1.8 0 2.4.8 2.5 2.1h2.2a4 4 0 0 0-3.2-3.8V3h-3v2.2C8 5.5 6.5 6.7 6.5 8.8c0 2.4 2 3.6 4.9 4.3 2.6.6 3.1 1.5 3.1 2.5 0 .7-.5 1.9-2.7 1.9-2.1 0-2.9-.9-3-2.1H6.6c.1 2.2 1.8 3.5 3.7 3.9V21h3v-2.1c1.9-.4 3.5-1.5 3.5-3.6 0-2.8-2.4-3.8-5-4.4Z',
   shield: 'M12 1 3 5v6c0 5.6 3.8 10.7 9 12 5.2-1.3 9-6.4 9-12V5l-9-4Z',
 };
-const ic = (n, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+const icOdd = new Set(['search', 'bookmarkOut']);
+const ic = (n, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true"><path d="${I[n]}"${icOdd.has(n) ? ' fill-rule="evenodd"' : ''}/></svg>`;
 
 const STATUS = {
   available: { label: 'آزاد', color: 'var(--ok)', hex: '#5FBF7F', icon: 'ok' },
@@ -591,7 +593,7 @@ function vList() {
   ${d.length ? `<div class="active">${d.map(([l], i) => `<button class="chip" data-act="rmF" data-i="${i}">${esc(l)} ${ic('x')}</button>`).join('')}${d.length > 1 ? '<button class="chip" data-act="clearF">پاک کردن همه</button>' : ''}</div>` : ''}
   ${segHtml('dealTab', [['', 'همه', live.length], ...DEAL_KEYS.map(k => [k, DEALS[k].label, live.filter(p => p.deal === k).length])], cur)}
   <div class="meta"><span class="muted small" id="cnt">${group(countF(S.props, f))} ملک از ${group(S.props.length)}</span>
-    <select class="in" id="sortSel" aria-label="مرتب‌سازی">${sortKeys(f).map(k => `<option value="${k}" ${k === f.sort ? 'selected' : ''}>${SORTS[k]}</option>`).join('')}</select></div>
+    <div class="sort-wrap">${ic('sort')}<select class="in" id="sortSel" aria-label="مرتب‌سازی">${sortKeys(f).map(k => `<option value="${k}" ${k === f.sort ? 'selected' : ''}>${SORTS[k]}</option>`).join('')}</select></div></div>
   <div id="results">${listResults()}</div>`;
 }
 
@@ -637,10 +639,8 @@ function custSugsBlock(items, limit = 3, custId = '') {
 function customerRow(c) {
   const deal = c.deals[0] || 'rent';
   const needs = customerNeeds(c);
-  const phone = customerPhone(c);
-  const tel = c.phone ? latin(c.phone).replace(/[^\d+]/g, '') : '';
   const items = customerMatchItems(c);
-  return `<div class="card cust-card ${S.custSel === c.id ? 'cust-card-on' : ''}" style="margin-top:10px">
+  return `<div class="card cust-card tap ${S.custSel === c.id ? 'cust-card-on' : ''}" style="margin-top:10px" data-act="custOpen" data-id="${esc(c.id)}">
     <div class="row"><div class="grow"><b>${esc(customerLabel(c))}</b></div><span class="st" style="color:var(--gold);border-color:var(--gold-2);background:var(--gold-3)">${ic(DEALS[deal].icon)}${esc(DEALS[deal].cust)}</span></div>
     <div class="cust-grid">
       <div class="cust-cell"><small>بودجه</small><b>${esc(customerBudget(c))}</b></div>
@@ -651,7 +651,6 @@ function customerRow(c) {
       <div class="cust-cell"><small>پیشنهاد</small><b>${items.length ? fa(items.length) + ' ملک' : 'ندارد'}</b></div>
     </div>
     ${custSugsBlock(items, 3, c.id)}
-    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${tel ? `<a class="btn sm" href="tel:${esc(tel)}" data-stop>${ic('phone')}تماس${phone && phone !== '—' ? ' · ' + phoneHtml(c.phone) : ''}</a>` : ''}<button class="btn ghost sm" data-act="custOpen" data-id="${esc(c.id)}">${ic('eye')}باز کردن</button><button class="btn ghost sm" data-act="custEdit" data-id="${esc(c.id)}">${ic('edit')}ویرایش</button><button class="x" data-act="custDel" data-id="${esc(c.id)}" style="color:var(--err)" aria-label="حذف">${ic('del')}</button></div>
   </div>`;
 }
 const customerHay = c => {
@@ -838,18 +837,20 @@ function shCustForm(sh) {
   return panel(D.id ? 'ویرایش متقاضی' : 'ثبت متقاضی جدید', body,
     `<button class="btn pri" data-act="custSave">${ic('save')}${D.id ? 'ذخیره تغییرات' : 'ثبت متقاضی'}</button>`);
 }
-function shBookmarks() {
+function shBookmarks(sh) {
   const props = S.bookmarks.props.map(byId).filter(Boolean);
   const custs = S.bookmarks.customers.map(byCustId).filter(Boolean);
-  return panel('نشان‌شده‌ها', `
-    <div class="sec"><span class="grow">${ic('home')}املاک</span><span class="muted small">${fa(props.length)}</span></div>
-    ${props.length
+  const tab = sh.tab === 'cust' ? 'cust' : 'prop';
+  const body = tab === 'prop'
+    ? (props.length
       ? props.map(bmPropCard).join('')
-      : `<div class="card">${empty('bookmarkOut', 'ملک نشان‌شده‌ای نیست', 'از بالای جزئیات ملک، نشان را بزنید.')}</div>`}
-    <div class="sec"><span class="grow">${ic('person')}متقاضی‌ها</span><span class="muted small">${fa(custs.length)}</span></div>
-    ${custs.length
+      : `<div class="card">${empty('bookmarkOut', 'ملک نشان‌شده‌ای نیست', 'از بالای جزئیات ملک، نشان را بزنید.')}</div>`)
+    : (custs.length
       ? custs.map(bmCustCard).join('')
-      : `<div class="card">${empty('bookmarkOut', 'متقاضی نشان‌شده‌ای نیست', 'از بالای جزئیات متقاضی، نشان را بزنید.')}</div>`}`);
+      : `<div class="card">${empty('bookmarkOut', 'متقاضی نشان‌شده‌ای نیست', 'از بالای جزئیات متقاضی، نشان را بزنید.')}</div>`);
+  return panel('نشان‌شده‌ها', `
+    ${segHtml('bmTab', [['prop', 'املاک', props.length], ['cust', 'متقاضی', custs.length]], tab)}
+    <div style="margin-top:12px">${body}</div>`);
 }
 
 function shCustDetails(sh) {
@@ -872,8 +873,9 @@ function shCustDetails(sh) {
     <div class="sec" id="cust-sugs">${ic('home')}پیشنهاد ملک${items.length ? `<span class="grow"></span><span class="muted small">${fa(items.length)} مورد</span>` : ''}</div>
     ${items.length
       ? `<div class="cust-sugs">${items.map(({ p, fit }) => custSugLine(p, fit)).join('')}</div>`
-      : `<div class="card">${empty('home', 'ملک مناسبی نیست', 'شرایط متقاضی را کمتر کنید یا املاک جدید ثبت کنید.')}</div>`}`,
-    `${tel ? `<a class="btn pri grow" href="tel:${esc(tel)}">${ic('phone')}تماس${c.phone ? ' · ' + phoneHtml(c.phone) : ''}</a>` : ''}<button class="btn" data-act="custEdit" data-id="${esc(c.id)}">${ic('edit')}ویرایش</button>`,
+      : `<div class="card">${empty('home', 'ملک مناسبی نیست', 'شرایط متقاضی را کمتر کنید یا املاک جدید ثبت کنید.')}</div>`}
+    <button class="btn danger block" data-act="custDel" data-id="${esc(c.id)}" style="margin-top:18px">${ic('del')}حذف متقاضی</button>`,
+    `${tel ? `<a class="btn pri grow" href="tel:${esc(tel)}">${ic('phone')}تماس</a>` : ''}<button class="btn" data-act="custEdit" data-id="${esc(c.id)}">${ic('edit')}ویرایش</button>`,
     bmBtn('cust', c.id));
 }
 
@@ -1313,7 +1315,8 @@ document.addEventListener('click', async e => {
   const sh = S.sheet;
   switch (act) {
     case 'tab': setTab(a.dataset.t); break;
-    case 'bookmarks': openSheet('bookmarks'); break;
+    case 'bookmarks': openSheet('bookmarks', null, { tab: 'prop' }); break;
+    case 'bmTab': if (sh?.kind === 'bookmarks') { sh.tab = a.dataset.v || 'prop'; renderSheet(); } break;
     case 'toggleBm': await toggleBookmark(a.dataset.kind, id); break;
     case 'new': openSheet('form', null, { draft: newDraft(), added: [] }); break;
     case 'open': {
